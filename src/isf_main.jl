@@ -198,6 +198,7 @@ function isf(Vt::Matrix, options::Options)
     ## main fuction, initial call
     ## calls the other (sub)functions along the warranty
 
+    mem_options = deepcopy(options)
     @suppress begin
         tick()
     end
@@ -285,6 +286,8 @@ function isf(Vt::Matrix, options::Options)
     if options.symmetry
         info.ns = 2*info.ns
     end
+
+    options = mem_options
 
     return info
 end

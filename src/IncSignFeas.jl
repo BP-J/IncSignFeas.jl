@@ -225,6 +225,7 @@ function isf(Vt::Matrix, options::Options)
     ## main fuction, initial call
     ## calls the other (sub)functions along the warranty
 
+    mem_options = deepcopy(options)
     @suppress begin
         tick()
     end
@@ -313,5 +314,9 @@ function isf(Vt::Matrix, options::Options)
         info.ns = 2*info.ns
     end
 
+    options = mem_options
+
     return info
 end
+
+end # for the module, must stay at the 'final' line
