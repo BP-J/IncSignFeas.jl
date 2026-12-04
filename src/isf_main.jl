@@ -287,7 +287,9 @@ function isf(Vt::Matrix, options::Options)
         info.ns = 2*info.ns
     end
 
-    options = mem_options
+    for field in fieldnames(typeof(options))
+        setfield!(options, field, deepcopy(getfield(mem_options, field)))
+    end
 
     return info
 end
