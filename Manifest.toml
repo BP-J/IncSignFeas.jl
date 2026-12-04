@@ -2,7 +2,7 @@
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "b250da92d8e0118783fce01013c68b483465688b"
+project_hash = "5801d8f8e896fc419dd79b28969196deceb1e564"
 
 [[deps.Adapt]]
 deps = ["LinearAlgebra", "Requires"]
@@ -246,7 +246,7 @@ version = "1.11.0+1"
 deps = ["Combinatorics", "DataFrames", "Dates", "DelimitedFiles", "ElasticArrays", "GLPK", "HiGHS", "JuMP", "LinearAlgebra", "LinearAlgebraX", "Printf", "Random", "RowEchelon", "StatsBase", "Suppressor", "TickTock"]
 path = "."
 uuid = "f97a4e46-c504-430b-95a5-8a62ba574f60"
-version = "1.1.0"
+version = "1.1.1"
 
 [[deps.InlineStrings]]
 git-tree-sha1 = "8594fac023c5ce1ef78260f24d1ad18b4327b420"
