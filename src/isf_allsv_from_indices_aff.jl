@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -53,16 +53,17 @@
 # (and the sign is not zero because otherwise it is the symmetric case).
 
 """
-`newstem = isf_allsv_from_indices_nH!(Vt, cols, info, options)`
+`newstem = isf_allsv_from_indices_aff!(Vt, cols, info, options)`
 
 Modifies info and returns a boolean == true if there is a new stem,
 and an additional information for the nature of the stem vector. 
 Verifies if the columns 'cols' of V form a circuit (of V(t)'s matroid). 
+Variant for affine arrangements.
 Computes & checks the dimension of the nullspace of the submatrix without rhs's:
 
 -if different from one (= 0), nothing is done. 
 -otherwise, in means these columns contain a circuit: compared to the 
-H case, one does not necessarily have +... and -... that are satisfactory. 
+lin case, one does not necessarily have +... and -... that are satisfactory. 
 Both might exist depending on the values of the right-hand sides, which
 is verified afterwards. Then the corresponding stem vector is formed and 
 stored, in info.stems_sym or info.stems_asym depending on the right-hand sides. 
@@ -70,32 +71,32 @@ stored, in info.stems_sym or info.stems_asym depending on the right-hand sides.
 Instead of checking if the stem vector exists, it is added and 
 duplicates are removed at the end by the 'unique' function. 
 
-The 'symmetric' (H) and 'compact' (HnH) versions are in their respective 
-functions (files) `isf_allsv_from_indices_H!(.jl)` and `isf_allsv_from_indices_HnH!(.jl)`.
+The 'symmetric' (lin) and 'compact' (comp) versions are in their respective 
+functions (files) `isf_allsv_from_indices_lin!(.jl)` and `isf_allsv_from_indices_comp!(.jl)`.
 More technical details can be found at the beginning of the file. 
 
 The computations can be done differently (and often slightly faster), see
-`isf_allsv_nH_Wechelon(_rec).jl`.
+`isf_allsv_aff_Wechelon(_rec).jl`.
 """
-function isf_allsv_from_indices_nH!(Vt::Matrix, cols::Vector{Int64}, info::Info, options::Options)
+function isf_allsv_from_indices_aff!(Vt::Matrix, cols::Vector{Int64}, info::Info, options::Options)
 
-    n = size(Vt, 1) - 1                                     # the full matrix is given in argument, we need the 'real' dimension n
-    Z = nullspace(Vt[1:n,cols])
+    n = size(Vt, 1) - 1                                       # the full matrix is given in argument, we need the 'real' dimension n
+    Z = nullspace(Vt[1:n, cols])
 
-    if size(Z,2) != 1                                       # nullity != 1, nothing is done
-        return false                                        # the second value is unused in this case
+    if size(Z, 2) != 1                                        # nullity != 1, nothing is done
+        return false                                          # the second value is unused in this case
     end
 
-    I = findall(x -> abs(x) > options.tol_coordinates, Z)   # indices of the nonzero components - the real circuit
-    stem = zeros(Int, size(Vt,2))
-    value = dot(Z, Vt[n+1,cols])                            # quantity determining (a)symmetry
-    if abs(value) > options.tol_nonzero_q                   # considered asymmetric so uses the asymmetric convention
-        stem[cols[I]] = Int(sign(value))*Int.(sign.(Z[I]))  # the convention is different - one has to take 
-        append!(info.stems_asym_init, stem)                 # the appropriate convention, given by this formula
-        info.nb_stems_asym += 1                             # updates of info                     
-    else                                                    # considered symmetric, uses the symmetric convention
-        stem[cols[I]] = Int(sign(Z[I[1]]))*Int.(sign.(Z[I]))# which is the convention using the first sign
-        append!(info.stems_sym_init, stem)                  # updates of info
+    I = findall(x -> abs(x) > options.tol_coordinates, Z)     # indices of the nonzero components - the real circuit
+    stem = zeros(Int, size(Vt, 2))
+    value = dot(Z, Vt[n+1, cols])                             # quantity determining (a)symmetry
+    if abs(value) > options.tol_nonzero_q                     # considered asymmetric so uses the asymmetric convention
+        stem[cols[I]] = Int(sign(value)) * Int.(sign.(Z[I]))  # the convention is different - one has to take 
+        append!(info.stems_asym_init, stem)                   # the appropriate convention, given by this formula
+        info.nb_stems_asym += 1                               # updates of info                     
+    else                                                      # considered symmetric, uses the symmetric convention
+        stem[cols[I]] = Int(sign(Z[I[1]])) * Int.(sign.(Z[I]))# which is the convention using the first sign
+        append!(info.stems_sym_init, stem)                    # updates of info
         info.nb_stems_sym += 1
     end
 
@@ -104,17 +105,18 @@ end
 
 # rational version
 """
-`newstem = isf_allsv_from_indices_nH_r!(Vt, cols, info)`
+`newstem = isf_allsv_from_indices_aff_r!(Vt, cols, info)`
 
-Rational version of `isf_allsv_from_indices_nH!`.Uses LinearAlgebraX. 
+Rational version of `isf_allsv_from_indices_aff!`.Uses LinearAlgebraX. 
 Modifies info and returns a boolean == true if there is a new stem,
 and an additional information for the nature of the stem vector. 
 Verifies if the columns 'cols' of V form a circuit (of Vt's matroid). 
+Variant for affine arrangements.
 Computes & checks the dimension of the nullspace of the submatrix without rhs's:
 
 -if different from one (= 0), nothing is done. 
 -otherwise, in means these columns contain a circuit: compared to the 
-H case, one does not necessarily have +... and -... that are satisfactory. 
+lin case, one does not necessarily have +... and -... that are satisfactory. 
 Both might exist depending on the values of the right-hand sides, which
 is verified afterwards. Then the corresponding stem vector is formed and 
 stored, in info.stems_sym or info.stems_asym depending on the right-hand sides. 
@@ -122,32 +124,32 @@ stored, in info.stems_sym or info.stems_asym depending on the right-hand sides.
 Instead of checking if the stem vector exists, it is added and 
 duplicates are removed at the end through the 'unique' function. 
 
-The 'symmetric' (H) and 'compact' (HnH) versions are in their respective 
-functions (files) `isf_allsv_from_indices_H_r!(.jl)` and `isf_allsv_from_indices_HnH_r!(.jl)`.
+The 'symmetric' (lin) and 'compact' (comp) versions are in their respective 
+functions (files) `isf_allsv_from_indices_lin_r!(.jl)` and `isf_allsv_from_indices_comp_r!(.jl)`.
 More technical details can be found at the beginning of the file. 
 
 The computations can be done differently (and often slightly faster), see
-`isf_allsv_nH_Wechelon(_rec).jl` and its rational version.
+`isf_allsv_aff_Wechelon(_rec).jl` and its rational version.
 """
-function isf_allsv_from_indices_nH_r!(Vt::Matrix, cols::Vector{Int64}, info::Info)
+function isf_allsv_from_indices_aff_r!(Vt::Matrix, cols::Vector{Int64}, info::Info)
 
-    n = size(Vt, 1) - 1                                     # the full matrix is given in argument, we need the 'real' n dimension
-    Z = nullspacex(Vt[1:n,cols]);                           # use of LinearAlgebraX
+    n = size(Vt, 1) - 1                                       # the full matrix is given in argument, we need the 'real' n dimension
+    Z = nullspacex(Vt[1:n, cols]);                            # use of LinearAlgebraX
 
-    if size(Z,2) != 1                                       # nullity != 1, nothing is done
-        return false                                        # the second value is unused in this case
+    if size(Z, 2) != 1                                        # nullity != 1, nothing is done
+        return false                                          # the second value is unused in this case
     end
 
-    I = findall(x -> x != 0, Z)                             # indices of the nonzero components - the real circuit
-    stem = zeros(Int, size(Vt,2))
-    value = dot(Z, Vt[n+1,cols])                            # quantity determining (a)symmetry
-    if abs(value) > 0                                       # considered asymmetric so uses the asymmetric convention
-        stem[cols[I]] = Int(sign(value))*Int.(sign.(Z[I]))  # the convention is different - one has to take 
-        append!(info.stems_asym_init, stem)                 # the appropriate convention, given by this formula
-        info.nb_stems_asym += 1                             # updates of info                   
-    else                                                    # considered symmetric, uses the symmetric convention
-        stem[cols[I]] = Int(sign(Z[I[1]]))*Int.(sign.(Z[I]))# which is the convention using the first sign
-        append!(info.stems_sym_init, stem)                  # updates of info
+    I = findall(x -> x != 0, Z)                               # indices of the nonzero components - the real circuit
+    stem = zeros(Int, size(Vt, 2))
+    value = dot(Z, Vt[n+1, cols])                             # quantity determining (a)symmetry
+    if abs(value) > 0                                         # considered asymmetric so uses the asymmetric convention
+        stem[cols[I]] = Int(sign(value)) * Int.(sign.(Z[I]))  # the convention is different - one has to take 
+        append!(info.stems_asym_init, stem)                   # the appropriate convention, given by this formula
+        info.nb_stems_asym += 1                               # updates of info                   
+    else                                                      # considered symmetric, uses the symmetric convention
+        stem[cols[I]] = Int(sign(Z[I[1]])) * Int.(sign.(Z[I]))# which is the convention using the first sign
+        append!(info.stems_sym_init, stem)                    # updates of info
         info.nb_stems_sym += 1
     end
 

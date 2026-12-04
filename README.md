@@ -5,9 +5,9 @@
 IncSignFeas (abbreviated as `isf`) is a `julia` code aimed at identifying the chambers of an hyperplane arrangement (knowing the sign vectors of the chambers).
 
 This package uses a tree structure introduced by [Rada and Černý](https://epubs.siam.org/doi/10.1137/15M1027930). 
-Several variants of this tree algorithms are proposed, some relying on linear optimization and some on stem vectors (a variant of signed circuits of matroids).
+Several variants of this tree algorithms are proposed, some relying on linear optimization and some on stem vectors (related to signed circuits of matroids).
 For additional details, see [here](https://inria.hal.science/hal-05002249) and [here](https://bp-j.github.io/research/documentation_ISFjl.pdf). 
-To output the tables relevant in these documents, see the very end of this readme. 
+To output the tables relevant in these documents, see the very end of this introduction. 
 
 ## Package presentation
 
@@ -63,8 +63,8 @@ In the folder test, the isf_benchmark_launches_aff.jl file is the main file on w
 The file isf_tables.jl contains a code that produces tables very similar to those found at the end of the associated papers. 
 The following command should produce the corresponding tables (tables_A3 is large and likely won't be fully displayed at first).
 ```
-table_72, table_A1, table_A2, table_A3 = tables_affines(list_small); # only  three  of the instances
-table_72, table_A1, table_A2, table_A3 = tables_affines(list_short); # only a third of the instances
-table_72, table_A1, table_A2, table_A3 = tables_affines(list_total); # quite long, all the instances
+table_72, table_A1, table_A2, table_A3 = tables_affine(list_small); # only  three  of the instances
+table_72, table_A1, table_A2, table_A3 = tables_affine(list_short); # only a third of the instances
+table_72, table_A1, table_A2, table_A3 = tables_affine(list_total); # quite long, all the instances
 ```
 Those commands are intentionally quickened in the sense an algorithm on an instance is only ran 3 times (not more which can be relevant for faster executions to reduce variance). 

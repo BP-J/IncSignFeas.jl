@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -30,24 +30,25 @@
 #-----------------------------------------------------------------------
 
 """
-`isf_allsv_HnH_Wechelon!(Vt, perm, info, options, values)`
+`isf_allsv_aff_Wechelon!(Vt, perm, info, options, values)`
 
-Prepares the recursive calls to `isf_allsv_HnH_Wechelon_rec!`
+Prepares the recursive calls to `isf_allsv_aff_Wechelon_rec!`
 Modifies info through a recursion on the size of the current subset.
+Variant for affine arrangements.
 
-More precisions are found in `isf_allsv_HnH_Wechelon_rec.jl`.
-The 'symmetric' (H) and 'asymmetric' (nH) versions are in their respective 
-functions (files) `isf_allsv_H_Wechelon!(.jl)`, `isf_allsv_nH_Wechelon!(.jl)`.
+More precisions are found in `isf_allsv_aff_Wechelon_rec.jl`.
+The 'symmetric' (lin) and 'compact' (comp) versions are in their respective 
+functions (files) `isf_allsv_lin_Wechelon!(.jl)`, `isf_allsv_comp_Wechelon!(.jl)`.
 
-For additional details, see `isf_allsv_HnH(.jl)`, which is a more natural 
+For additional details, see `isf_allsv_aff(.jl)`, which is a more natural 
 introduction, but often slightly slower.
 """
-function isf_allsv_HnH_Wechelon!(Vt::Matrix, perm::Vector{Int64}, info::Info, options::Options, values::Values)
+function isf_allsv_aff_Wechelon!(Vt::Matrix, perm::Vector{Int64}, info::Info, options::Options, values::Values)
 
     p = size(Vt, 2)
     n = size(Vt, 1) - 1
     if p < 3
-        println("isf_allsv_HnH_Wechelon!: function is not made for small values of p = $(p)")
+        println("isf_allsv_aff_Wechelon!: function is not made for small values of p = $(p)")
         info.flag = values.fail_technicality
     end
     r = info.r
@@ -60,22 +61,22 @@ function isf_allsv_HnH_Wechelon!(Vt::Matrix, perm::Vector{Int64}, info::Info, op
     # the affine case can consider pairwise stems, as the right-hand sides intervene
     if options.rational                                                 # test before to avoid doing it every time
         for i in 1:p
-            isf_allsv_HnH_Wechelon_rec_r!(Vt, [i], perm, echelonned_form(Vt[1:n,i]'), true, info, options)
+            isf_allsv_aff_Wechelon_rec_r!(Vt, [i], perm, echelonned_form(Vt[1:n, i]'), info, options)
         end
     else
         for i in 1:p
-            isf_allsv_HnH_Wechelon_rec!(Vt, [i], perm, echelonned_form(Vt[1:n,i]'), true, info, options)
+            isf_allsv_aff_Wechelon_rec!(Vt, [i], perm, echelonned_form(Vt[1:n, i]'), info, options)
         end
     end
                 
     ## now everything has been checked, purge the lists of their duplicates
     info.stems_sym_init = unique(info.stems_sym_init, dims=2)           # purged list
-    nb_stems_sym = size(info.stems_sym_init,2)                          # actual number of  symmetric stem vectors
+    nb_stems_sym = size(info.stems_sym_init, 2)                         # actual number of  symmetric stem vectors
     info.nb_duplicated_stems_sym = info.nb_stems_sym - nb_stems_sym
     info.nb_stems_sym = nb_stems_sym
 
     info.stems_asym_init = unique(info.stems_asym_init, dims=2)         # purged list
-    nb_stems_asym = size(info.stems_asym_init,2)                        # actual number of asymmetric stem vectors
+    nb_stems_asym = size(info.stems_asym_init, 2)                       # actual number of asymmetric stem vectors
     info.nb_duplicated_stems_asym = info.nb_stems_asym - nb_stems_asym
     info.nb_stems_asym = nb_stems_asym
 

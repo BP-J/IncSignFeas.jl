@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -30,23 +30,25 @@
 #-----------------------------------------------------------------------
 
 """
-`isf_first_HnH!(V, info, options, values)`
-Modifies info and prepare the recursive call in the mixed case. 
+`isf_first_aff!(Vt, info, options, values)`
+
+Modifies info and prepare the recursive call in the nonhomogeneous case. 
 Does the rank computation, the eventual stem vectors computations. 
 Also contains the recursive calls and binary manipulations. 
 """
-function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values)
+function isf_first_aff!(Vt::Matrix, info::Info, options::Options, values::Values)
 
-    p0 = size(Vt,2)
+    p0 = size(Vt, 2)
     if options.rational
         Vt, colsel, colout = isf_noncolin_r!(Vt)
     else
         Vt, colsel, colout = isf_noncolin!(Vt, options)
     end
     # now the vectors & right hand sides are normed
-    
-    p = size(Vt,2)
-    n = size(Vt,1) - 1
+
+    p = size(Vt, 2)
+    n = size(Vt, 1) - 1
+    type = "aff"
 
     # Rank computation: if isf_first is used, options.algorithm should not be 0, 
     # so all algorithms use the QR factorization and no test required
@@ -60,11 +62,11 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
     perm = F.p
     
     if options.rational
-        r = rankx(Vt[1:n,:])
+        r = rankx(Vt[1:n, :])
         info.r = r
     else
         r = size(R, 1)
-        while r > 0 && (norm(R[r,:]) < options.tol_nonzero_q)
+        while r > 0 && (norm(R[r, :]) < options.tol_nonzero_q)
             r = r-1
         end
         info.r = r
@@ -85,22 +87,22 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
         end
         if options.wechelon
             if options.rational
-                isf_allsv_HnH_Wechelon_r!(Vt, perm, info, options, values)
+                isf_allsv_aff_Wechelon_r!(Vt, perm, info, options, values)
             else
                 if r < n            # here the rank != the dimension, so it is better to look at the matrix R to avoid numerical issues
-                    isf_allsv_HnH_Wechelon!([R[1:r, invperm(perm)]; Vt[n+1,:]], perm, info, options, values)
+                    isf_allsv_aff_Wechelon!([R[1:r, invperm(perm)]; Vt[n+1, :]], perm, info, options, values)
                 else
-                    isf_allsv_HnH_Wechelon!(Vt, perm, info, options, values)
+                    isf_allsv_aff_Wechelon!(Vt, perm, info, options, values)
                 end
             end
         else
             if options.rational
-                isf_allsv_HnH_r!(Vt, perm, info, options, values)
+                isf_allsv_aff_r!(Vt, perm, info, options, values)
             else
                 if r < n            # here the rank != the dimension, so it is better to look at the matrix R to avoid numerical issues
-                    isf_allsv_HnH!([R[1:r, invperm(perm)]; Vt[n+1,:]], perm, info, options, values)
+                    isf_allsv_aff!([R[1:r, invperm(perm)]; Vt[n+1, :]], perm, info, options, values)
                 else
-                    isf_allsv_HnH!(Vt, perm, info, options, values)
+                    isf_allsv_aff!(Vt, perm, info, options, values)
                 end
             end
         end
@@ -112,54 +114,59 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
             @suppress begin
                 tick()
             end
-            if r < n
-                isf_somesv_HnH!([R[1:r, invperm(perm)]; Vt[n+1,:]], perm, info, options)
+            if r < n 
+                isf_somesv_aff!([R[1:r, invperm(perm)] ; Vt[n+1, :]], perm, info, options)
             else
-                isf_somesv_HnH!(Vt, perm, info, options)
+                isf_somesv_aff!(Vt, perm, info, options)
             end
             info.cput_sv += tok()
         end
     end
 
-    if mod(options.algorithm, 8) >= 6 && options.wechelon_svsprod_choice == false
-        isf_choose_svsprods_option!(Vt, info, options)
+    continuation = true
+    if options.sv == 4  # specific case
+        continuation = false
+        isf_nod_lazy_aff!(p, info)
+    else
+        if mod(options.algorithm, 8) >= 6 && options.wechelon_svsprod_choice == false
+            isf_choose_svsprods_option!(Vt, info, options)
+        end
+    
+        # retrieval of a common point (aff only)
+        # the chosen point is the minimal norm point belonging to the affine subspace
+        x_start = (R[:, 1:r]' * R[:, 1:r]) \ Vt[n+1, perm[1:r]]
+        x_start = Q * R[:, 1:r] * x_start    # the appropriate value
+        Rinv = inv(R[1:r, 1:r])'    # used to compute the starting points
+    
+        svec = -ones(Int, r)
+    
+        if !options.withd
+            x = []
+        end
     end
 
-    # no need to get the 'common point' in this version
-
-    svec = ones(Int,r)          # same convention as the H case
-    Rinv = inv(R[1:r, 1:r])'    # used to compute the starting points
-
-    if !options.withd
-        d = []
-    end
-
-    while true
+    while continuation
         # Associated direction
         if options.withd 
-            d = Q[:,1:r] * (Rinv * svec)
-            d = d / norm(d)
+            x = x_start + Q[:, 1:r] * (Rinv * svec)
         end
 
         # recursive call
-        # HnH_info initialized at 0: the recurrence of each of the 2^r starts in the normal state
-        # symmetry_info as well    : initially the right part belonging to the asymmetric set is unknown
-
-        if r < p 
+        if r < p
             if options.svsprod  # prepare the recursive computation of the stem vector * current sign vector product
                 @suppress begin
                     tick()
                 end
-                info.svsprod_sym  = info.stems_sym[perm[1:r],:]' * svec
-                info.svsprod_asym = info.stems_asym[perm[1:r],:]' * svec
+                info.svsprod_sym  = info.stems_sym[perm[1:r], :]' * svec
+                info.svsprod_asym = info.stems_asym[perm[1:r], :]' * svec
                 info.cput_cover += tok()
             end 
             if options.withd 
-                isf_rec_HnH!(Vt, svec, perm, d, 0, 0, info, options, values)
-            else                # algorithm 15 := AD4, only stem vectors
-                isf_rec_nod_HnH!(Vt, svec, perm, 0, 0, info, options, values)    
+                isf_rec_aff!(Vt, svec, perm, x, info, options, values)
+            else                # algorithm 7 := AD4, only stem vectors
+                isf_rec_nod!(Vt, svec, perm, type, info, options, values)
             end
-            info.flag > 0 && return info
+            info.flag > 0 && return
         else
             info.ns += 1
             isf_storing!(svec, p, perm, info)
@@ -167,12 +174,10 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
 
         # next binary vector
 
-        s = isf_decrement_s(svec[2:r])
-        if s == []
-            break   # for the while true
+        svec = isf_increment_s(svec)
+        if svec == []
+            break
         end
-        svec[2:r] = s
-
     end
 
 #-------------------------------------------------------------------------------------------------------------------------------
@@ -187,12 +192,12 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
         # then for each index that was removed, either the coordinate is duplicated or duplicated then * -1
         for elim in eliminated_columns
             if colout[elim] > 0
-                mat_sign_vec[:,elim] =  mat_sign_vec[:,abs(colout[elim])]
+                mat_sign_vec[:, elim] =  mat_sign_vec[:, abs(colout[elim])]
             else
-                mat_sign_vec[:,elim] = -mat_sign_vec[:,abs(colout[elim])]
+                mat_sign_vec[:, elim] = -mat_sign_vec[:, abs(colout[elim])]
             end
         end
-        info.s = [mat_sign_vec[i,:] for i in 1:info.ns]
+        info.s = [mat_sign_vec[i, :] for i in 1:info.ns]
 
         ## treating the stem vectors
         if options.sv > 0
@@ -217,14 +222,14 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
             #       and 3 with coordinate i2 changed and the different positions for i1; the one with no changes = the current stem
 
             for N in 1:info.nb_stems_sym
-                ajout_N = info.stems_sym[:,N]   # this one to duplicate, not itself added at the end (already there)
+                ajout_N = info.stems_sym[:, N]   # this one to duplicate, not itself added at the end (already there)
                 base_size = 1 # number of times to be duplicated
 
                 for index_1 in 1:p
                     # for every index_1, if the coordinate !=0 (otherwise no need to duplicate) and v_index_1 has a colinear one (otherwise no need to duplicate)
-                    if info_colinearity[index_1] >= 2 && info.stems_sym[colsel[index_1],N] != 0  # if == 1, vector has no colinear ones
-                        ajout_N = repeat(ajout_N, inner=(1,1), outer=(1,info_colinearity[index_1])) # duplication
-                        # searching the indices that are duplicates of V[:,colsel[index_1]]
+                    if info_colinearity[index_1] >= 2 && info.stems_sym[colsel[index_1], N] != 0  # if == 1, vector has no colinear ones
+                        ajout_N = repeat(ajout_N, inner=(1, 1), outer=(1, info_colinearity[index_1])) # duplication
+                        # searching the indices that are duplicates of V[:, colsel[index_1]]
                         indices = eliminated_columns[findall(t -> abs(t) == colsel[index_1], colout[eliminated_columns])]
                         # changing the submatrices of ajout_N
                         for index_2 in 1:info_colinearity[index_1]-1# this number of changes to do
@@ -234,22 +239,14 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
                         base_size *= info_colinearity[index_1]
                     end
                 end
-                info.stems_sym = [info.stems_sym ajout_N[:,2:base_size]]
+                info.stems_sym = [info.stems_sym ajout_N[:, 2:base_size]]
             end
             info.nb_stems_sym = size(info.stems_sym, 2)
 
-            # for the asymmetric ones
-
-            STEMS = info.stems_asym
-            info.stems_asym = zeros(Int, p0, info.nb_stems_asym)
-            info.stems_asym[colsel, :] = STEMS
-            number_initial = info.nb_stems_asym
-
-            # the bloc for the pairwise ones (by convention, they are "asym" here)
+            # the bloc for the pairwise ones
             # as some vectors are colinear, this means alpha_i v_i = alpha_j v_j, so there is a stem with coordinates just between indices i and j
             # this can be easily checked and added. What is trickier is, if for instance vectors 3,6,7 are colinear, that there is a stem between 3 & 6, 3 & 7 but also 6 & 7
             # therefore there is a tedious verification to add the correct (number of) stem vectors
-
             Temp = zeros(Int, p0, 0)
             for index_1 in 1:p                              # reference to info_colinearity
                 if info_colinearity[index_1] > 1            # otherwise nothing to do
@@ -260,21 +257,28 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
                             STEM = zeros(Int, p0)           # creation of the new stem
                             STEM[indices[index_2]] = +sign(colout[indices[index_2]])
                             STEM[indices[index_3]] = -sign(colout[indices[index_3]])
-                            info.nb_stems_asym += 1
+                            info.nb_stems_sym += 1
                             Temp = [Temp STEM]
                         end
                     end
                 end
             end
-            info.stems_asym = [info.stems_asym Temp]
+            info.stems_sym = [info.stems_sym Temp]
 
-            for N in 1:number_initial
-                ajout_N = info.stems_asym[:,N]   # this one to duplicate, not itself added at the end (already there)
+            # for the asymmetric ones
+
+            STEMS = info.stems_asym
+            info.stems_asym = zeros(Int, p0, info.nb_stems_asym)
+            info.stems_asym[colsel, :] = STEMS 
+
+            for N in 1:info.nb_stems_asym
+                ajout_N = info.stems_asym[:, N]   # this one to duplicate, not itself added at the end (already there)
                 base_size = 1 # number of times to be duplicated
 
                 for index_1 in 1:p
-                    if info_colinearity[index_1] >= 2 && info.stems_asym[colsel[index_1],N] != 0  # if == 1, vector has no colinear ones
-                        ajout_N = repeat(ajout_N, inner=(1,1), outer=(1,info_colinearity[index_1])) # duplication
+                    # for every index_1, if the coordinate !=0 (otherwise no need to duplicate) and v_index_1 has a colinear one (otherwise no need to duplicate)
+                    if info_colinearity[index_1] >= 2 && info.stems_asym[colsel[index_1], N] != 0  # if == 1, vector has no colinear ones
+                        ajout_N = repeat(ajout_N, inner=(1, 1), outer=(1, info_colinearity[index_1])) # duplication
                         # searching the indices that are duplicates of V[:,colsel[index_1]]
                         indices = eliminated_columns[findall(t -> abs(t) == colsel[index_1], colout[eliminated_columns])]
                         # changing the submatrices of ajout_N
@@ -285,14 +289,13 @@ function isf_first_HnH!(Vt::Matrix, info::Info, options::Options, values::Values
                         base_size *= info_colinearity[index_1]
                     end
                 end
-                info.stems_asym = [info.stems_asym ajout_N[:,2:base_size]]
+                info.stems_asym = [info.stems_asym ajout_N[:, 2:base_size]]
             end
-            
-            info.nb_stems_asym = size(info.stems_asym,2)
 
-            info.stem_sizes_sym  = vec(sum(abs.(info.stems_sym), dims=1))                               # the sum returns a 1 x [size] matrix, not a vector
-            info.stem_sizes_asym = vec(sum(abs.(info.stems_asym), dims=1))                              # the sum returns a 1 x [size] matrix, not a vector
+            info.nb_stems_asym = size(info.stems_asym, 2)
+            
+            info.stem_sizes_sym  = vec(sum(abs.(info.stems_sym), dims=1))                   # the sum returns a 1 x [size] matrix, not a vector
+            info.stem_sizes_asym = vec(sum(abs.(info.stems_asym), dims=1))                  # the sum returns a 1 x [size] matrix, not a vector
         end
     end
-
 end

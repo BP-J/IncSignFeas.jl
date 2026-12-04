@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -28,13 +28,15 @@
 #
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
+
 """
 `isf_first_rc2018!(Vt, info, options, values)`
-Prepares the recursive call(s) to `isf_rec_rc2018`.
+
+Prepares the recursive calls to `isf_rec_rc2018`.
 """
 function isf_first_rc2018!(Vt::Matrix, info::Info, options::Options, values::Values)
 
-    p0 = size(Vt,2)
+    p0 = size(Vt, 2)
     Vt, colsel, colout = isf_noncolin!(Vt, options)
     # now the vectors & right hand sides are normed
 
@@ -62,18 +64,18 @@ function isf_first_rc2018!(Vt::Matrix, info::Info, options::Options, values::Val
     # otherwise, at each node 
 
     if options.symmetry
-        x = copy(Vt[1:n,1]) # the appropriate first vector
+        x = copy(Vt[1:n, 1]) # the appropriate first vector
     else
-        s1 = sign(Vt[n+1,1])
+        s1 = sign(Vt[n+1, 1])
         if s1 > 0
-            xp = 2 * Vt[n+1,1] * Vt[1:n,1] / (norm(Vt[1:n,1])^2)
+            xp = 2 * Vt[n+1, 1] * Vt[1:n, 1] / (norm(Vt[1:n, 1])^2)
             xm = zeros(n)
         elseif s1 < 0
             xp = zeros(n)
-            xm = 2 * Vt[n+1,1] * Vt[1:n,1] / (norm(Vt[1:n,1])^2)
+            xm = 2 * Vt[n+1, 1] * Vt[1:n, 1] / (norm(Vt[1:n, 1])^2)
         else
-            xp =  copy(Vt[1:n,1])
-            xm = -copy(Vt[1:n,1])
+            xp =  copy(Vt[1:n, 1])
+            xm = -copy(Vt[1:n, 1])
         end
     end    
 
@@ -98,12 +100,12 @@ function isf_first_rc2018!(Vt::Matrix, info::Info, options::Options, values::Val
         mat_sign_vec[:, colsel] = hcat(info.s...)'  # puts a list of vectors into a matrix (same 'dimensions')
         for elim in eliminated_columns
             if colout[elim] > 0
-                mat_sign_vec[:,elim] = mat_sign_vec[:,abs(colout[elim])]
+                mat_sign_vec[:, elim] = mat_sign_vec[:, abs(colout[elim])]
             else
-                mat_sign_vec[:,elim] = -mat_sign_vec[:,abs(colout[elim])]
+                mat_sign_vec[:, elim] = -mat_sign_vec[:, abs(colout[elim])]
             end
         end
-        info.s = [mat_sign_vec[i,:] for i in 1:info.ns]
+        info.s = [mat_sign_vec[i, :] for i in 1:info.ns]
     end
 end
 

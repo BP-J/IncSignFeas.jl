@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -51,22 +51,22 @@ using DelimitedFiles                    # to treat various types of files
 ### other files
 include("isf_tools.jl")                     # short functions/structures/... used in the rest
 # has to be done first as it defines types and so on
-include("isf_allsv_from_indices_H.jl")      # individual computation for a subset of columns
-include("isf_allsv_from_indices_nH.jl")     # individual computation for a subset of columns
-include("isf_allsv_from_indices_HnH.jl")    # individual computation for a subset of columns
-include("isf_allsv_H.jl")                   # stem vectors in the homogeneous case (V)
-include("isf_allsv_H_Wechelon.jl")          # stem vectors in the homogeneous case (V) with echelon forms 
-include("isf_allsv_H_Wechelon_rec.jl")      # stem vectors in the homogeneous case (V) with echelon forms - rec part
-include("isf_allsv_nH.jl")                  # stem vectors in the non-homogeneous case (Vt)
-include("isf_allsv_nH_Wechelon.jl")         # stem vectors in the non-homogeneous case (Vt) with echelon forms
-include("isf_allsv_nH_Wechelon_rec.jl")     # stem vectors in the non-homogeneous case (Vt) with echelon forms - rec part
-include("isf_allsv_HnH.jl")                 # stem vectors in the hybrid case (V - Vt)
-include("isf_allsv_HnH_Wechelon.jl")        # stem vectors in the hybrid case (V - Vt) with echelon forms - rec part
-include("isf_allsv_HnH_Wechelon_rec.jl")    # stem vectors in the hybrid case (V - Vt) with echelon forms - rec part
+include("isf_allsv_from_indices_lin.jl")   # individual computation for a subset of columns
+include("isf_allsv_from_indices_aff.jl")    # individual computation for a subset of columns
+include("isf_allsv_from_indices_comp.jl")   # individual computation for a subset of columns
+include("isf_allsv_lin.jl")                 # stem vectors in the linear case (V)
+include("isf_allsv_lin_Wechelon.jl")        # stem vectors in the linear case (V) with echelon forms 
+include("isf_allsv_lin_Wechelon_rec.jl")    # stem vectors in the linear case (V) with echelon forms - rec part
+include("isf_allsv_aff.jl")                 # stem vectors in the affine case (Vt)
+include("isf_allsv_aff_Wechelon.jl")        # stem vectors in the affine case (Vt) with echelon forms
+include("isf_allsv_aff_Wechelon_rec.jl")    # stem vectors in the affine case (Vt) with echelon forms - rec part
+include("isf_allsv_comp.jl")                # stem vectors in the compact case (V - Vt)
+include("isf_allsv_comp_Wechelon.jl")       # stem vectors in the compact case (V - Vt) with echelon forms - rec part
+include("isf_allsv_comp_Wechelon_rec.jl")   # stem vectors in the compact case (V - Vt) with echelon forms - rec part
 include("isf_benchmark_values.jl")          # tool used in other benchmarking functions
 include("isf_bin_operations.jl")            # manipulations on binary vectors
 include("isf_binary_tree_update.jl")        # manipulations on binary vectors
-include("isf_bounds.jl")                    # Winder / Zaslavsky bounds
+include("isf_bounds.jl")                    # Schlafli bounds
 include("isf_check.jl")                     # to check options at the beginning
 include("isf_choose_hard_options.jl")       # modifies the difficult options
 include("isf_coherence.jl")                 # to check coherence of options
@@ -74,9 +74,9 @@ include("isf_cover_stem.jl")                # covering test
 include("isf_cover_stem_bis.jl")            # covering test - second version
 include("isf_echelonning.jl")               # echelonned form 
 include("isf_feas.jl")                      # feasibility problems
-include("isf_first_H.jl")                   # initialization
-include("isf_first_nH.jl")                  # initialization
-include("isf_first_HnH.jl")                 # initialization
+include("isf_first_lin.jl")                 # initialization
+include("isf_first_aff.jl")                 # initialization
+include("isf_first_comp.jl")                # initialization
 include("isf_first_rc2018.jl")              # initialization
 include("isf_generation_affine.jl")         # creating affine instances
 include("isf_generation_linear.jl")         # creating linear instances
@@ -84,14 +84,14 @@ include("isf_nod_lazy_completion.jl")       # recursive completion of the stems
 include("isf_nod_lazy.jl")                  # lazy AD5 method
 include("isf_noncolin.jl")                  # removing the duplicate vectors in the data
 include("isf_ntype.jl")                     # heuristic B
-include("isf_rec_H.jl")                     # recursive call
-include("isf_rec_nH.jl")                    # recursive call
-include("isf_rec_HnH.jl")                   # recursive call
+include("isf_rec_lin.jl")                   # recursive call
+include("isf_rec_aff.jl")                   # recursive call
+include("isf_rec_comp.jl")                  # recursive call
 include("isf_rec_nod.jl")                   # recursive call (stem vectors)
 include("isf_rec_rc2018.jl")                # recursive call 
-include("isf_somesv_H.jl")                  # a few stem vectors
-include("isf_somesv_nH.jl")                 # a few stem vectors
-include("isf_somesv_HnH.jl")                # a few stem vectors
+include("isf_somesv_lin.jl")                # a few stem vectors
+include("isf_somesv_aff.jl")                # a few stem vectors
+include("isf_somesv_comp.jl")               # a few stem vectors
 include("isf_storing.jl")                   # when length is p, recursion stops
 include("isf_sv_add.jl")                    # converts dual variables into stem vectors
 
@@ -104,13 +104,13 @@ include("isf_sv_add.jl")                    # converts dual variables into stem 
 # 'sign vector set' of a matrix Vt = [V;T] representing an arrangement 
 # of hyperplanes. Vt is assumed to be of the form [vt_1, ... vt_p]
 # where vt_i = (v_i, τ_i) is of dimension n+1, the last 'coordinate' playing 
-# particuar role, the hyperplane H_i being defined by {x ; (v_i, x) = τ_i}
+# particuar role, the hyperplane H_i being defined by {x : (v_i, x) = tau_i}
 #
 # The goal is to compute the sign vectors s in {-1, +1}^p such that 
 # the system s .* (V' * x - T') > 0 has a solution xs of size n. 
 #
 # Important notation: it is possible to compute a central arrangement,
-# i.e., where all the τ_i = 0 (so T = 0).The code checks whether 
+# i.e., where all the tau_i = 0 (so T = 0). The code checks whether 
 # this holds and if so launches slightly simpler computations. 
 
 # Various options allow the user to tune the code, though it is assumed 
@@ -145,14 +145,14 @@ include("isf_sv_add.jl")                    # converts dual variables into stem 
 # == 5:  RC algorithm with modification D2 (Dt_2)
 # == 6:  RC algorithm with modification D3 (Dt_3)
 # == 7:  RC algorithm with modification D4 (Dt_4)
-# == 8:  H-nH algorithm with no modification 
-# == 9:  H-nH algorithm with modification A  (At)
-# == 10: H-nH algorithm with modification B  (Bt)
-# == 11: H-nH algorithm with modification C  (Ct)
-# == 12: H-nH algorithm with modification D1 (Dt_1)
-# == 13: H-nH algorithm with modification D2 (Dt_2)
-# == 14: H-nH algorithm with modification D3 (Dt_3)
-# == 15: H-nH algorithm with modification D4 (Dt_4)
+# == 8:  compact algorithm with no modification 
+# == 9:  compact algorithm with modification A  (At)
+# == 10: compact algorithm with modification B  (Bt)
+# == 11: compact algorithm with modification C  (Ct)
+# == 12: compact algorithm with modification D1 (Dt_1)
+# == 13: compact algorithm with modification D2 (Dt_2)
+# == 14: compact algorithm with modification D3 (Dt_3)
+# == 15: compact algorithm with modification D4 (Dt_4)
 #
 # On return
 # . info is a structure giving information on the run
@@ -181,8 +181,18 @@ include("isf_sv_add.jl")                    # converts dual variables into stem 
 # const GUROBI_ENV = Gurobi.Env()
 
 """
-`info = isf(V, options)`
-Realize the computations of the isf code. 
+`info = isf(Vt, options)`
+
+Realize the computations of the isf code with `options`
+on the arrangement defined by `Vt`. The parameters 
+`options` are best initialized with 
+`options = options_from_algo(13, false); # 13 chooses an algorithm`
+and `Vt` defines an arrangement where each column represents a 
+hyperplane, the right-hand-side being the last coordinate and the
+other coordinates being the normal. 
+If the planes all contain the origin, initialize with 
+`options = options_from_algo(5, true);`
+instead and no need to add a line of zeros to the defining matrix.
 """
 function isf(Vt::Matrix, options::Options)
     ## main fuction, initial call
@@ -192,7 +202,7 @@ function isf(Vt::Matrix, options::Options)
         tick()
     end
 
-    values = Values(0,1,2,3,4,5,6)    
+    values = Values(0, 1, 2, 3, 4, 5, 6)    
     info = isf_get_info()
 
     if ~(options isa Options)
@@ -202,17 +212,17 @@ function isf(Vt::Matrix, options::Options)
     end
     
     if isempty(options.tol_hpp)
-        options.tol_hpp = zeros(Float64, size(Vt,2))
+        options.tol_hpp = zeros(Float64, size(Vt, 2))
     end
 
-    if length(options.tol_hpp) != size(Vt,2)
+    if length(options.tol_hpp) != size(Vt, 2)
         info.flag = values.fail_argument
         throw(DomainError(options, "options.tol_hpp is incorrect"))
         return info
     end
 
     options, info = isf_check(options, values, info)
-    if info.flag > 1
+    if info.flag > 0
         return info
     end
 
@@ -262,12 +272,12 @@ function isf(Vt::Matrix, options::Options)
         isf_first_rc2018!(Vt, info, options, values)
     elseif options.algorithm <= 7   # ISF with the modifications
         if options.symmetry
-            isf_first_H!(Vt, info, options, values)
+            isf_first_lin!(Vt, info, options, values)
         else
-            isf_first_nH!(Vt, info, options, values)
+            isf_first_aff!(Vt, info, options, values)
         end
-    else                            # HnH algorithm, only if options.symmetry == false
-        isf_first_HnH!(Vt, info, options, values)
+    else                            # comp algorithm, only if options.symmetry == false
+        isf_first_comp!(Vt, info, options, values)
     end
 
     info.cput_total = tok()

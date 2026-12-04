@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -33,21 +33,19 @@
 `isf_rec_nod!(V, svec, perm, type, info, options, values)`
 
 Recursive procedures forming the S-tree, without using directions. 
-These versions with _nod are shorter and 'simpler' than the versions 
-with, as they 'only' look if a current sign vector covers one of the
-stem vectors. 
-The H and nH versions are extremely similar, the main differences being:
-the 2 asymmetric starts (but not apparent here) and the asymmetry of the 
-test, which is done the `isf_cover_stem_*` functions. 
+These versions with _nod avoid external solvers of linear optimization,
+as they look if a current sign vector covers one of the stem vectors. 
+The main difference between the linear and affine versions lie in the 
+way the covering test is done, in the `isf_cover_stem_*` functions. 
 
-The mixed HnH version is different enough that it was done in another
+The compact version is different enough that it was done in another
 function, though it remains quite similar. 
 """
 function isf_rec_nod!(V::Matrix, svec::Vector{Int}, perm::Vector{Int}, type::String, info::Info, options::Options, values::Values)
 
     info.flag = values.success
 
-    p   = size(V,2)
+    p   = size(V, 2)
     r   = info.r
     nv  = length(svec)
     nvp = nv+1
@@ -72,19 +70,19 @@ function isf_rec_nod!(V::Matrix, svec::Vector{Int}, perm::Vector{Int}, type::Str
     next_str = "-1"
 
     info.nb_sv_checks += 1
-    if type == "H"
+    if type == "lin"
         if options.svsprod
             @suppress begin
                 tick()
             end
-            info.svsprod_sym  -= info.stems_sym[perm[nvp],:]
-            isc = isf_cover_stem_H_bis(svec, info, options)                         # covering test, recursive version
+            info.svsprod_sym  -= info.stems_sym[perm[nvp], :]
+            isc = isf_cover_stem_lin_bis(svec, info, options)                         # covering test, recursive version
             info.cput_cover += tok()
         else
             @suppress begin
                 tick()
             end
-            isc = isf_cover_stem_H(svec, perm, info, options)                       # covering test, full version
+            isc = isf_cover_stem_lin(svec, perm, info, options)                       # covering test, full version
             info.cput_cover += tok()
         end
     else
@@ -92,15 +90,15 @@ function isf_rec_nod!(V::Matrix, svec::Vector{Int}, perm::Vector{Int}, type::Str
             @suppress begin
                 tick()
             end
-            info.svsprod_sym  -= info.stems_sym[perm[nvp],:]
-            info.svsprod_asym -= info.stems_asym[perm[nvp],:]
-            isc = isf_cover_stem_nH_bis(svec, info, options)                        # covering test, recursive version
+            info.svsprod_sym  -= info.stems_sym[perm[nvp], :]
+            info.svsprod_asym -= info.stems_asym[perm[nvp], :]
+            isc = isf_cover_stem_aff_bis(svec, info, options)                         # covering test, recursive version
             info.cput_cover += tok()
         else
             @suppress begin
                 tick()
             end
-            isc = isf_cover_stem_nH(svec, perm, info, options)                      # covering test, full version
+            isc = isf_cover_stem_aff(svec, perm, info, options)                       # covering test, full version
             info.cput_cover += tok()
         end
     end
@@ -115,21 +113,21 @@ function isf_rec_nod!(V::Matrix, svec::Vector{Int}, perm::Vector{Int}, type::Str
         # recursive call
 
         if p > nvp
-            if type == "H"
+            if type == "lin"
                 if options.svsprod
                     @suppress begin
                         tick()
                     end
-                    info.svsprod_sym  = svsprod_common_sym + vec(info.stems_sym[perm[nvp],:])
+                    info.svsprod_sym  = svsprod_common_sym + vec(info.stems_sym[perm[nvp], :])
                     info.cput_cover += tok()
                 end
-            else    # "nH"
+            else    # "aff"
                 if options.svsprod
                     @suppress begin
                         tick()
                     end
-                    info.svsprod_sym  = svsprod_common_sym + info.stems_sym[perm[nvp],:]
-                    info.svsprod_asym = svsprod_common_asym + info.stems_asym[perm[nvp],:]
+                    info.svsprod_sym  = svsprod_common_sym + info.stems_sym[perm[nvp], :]
+                    info.svsprod_asym = svsprod_common_asym + info.stems_asym[perm[nvp], :]
                     info.cput_cover += tok()
                 end
             end
@@ -157,19 +155,19 @@ function isf_rec_nod!(V::Matrix, svec::Vector{Int}, perm::Vector{Int}, type::Str
         next_str = "+1"
 
         info.nb_sv_checks += 1
-        if type == "H"
+        if type == "lin"
             if options.svsprod
                 @suppress begin
                     tick()
                 end
-                info.svsprod_sym = svsprod_common_sym + info.stems_sym[perm[nvp],:]
-                isc = isf_cover_stem_H_bis(svec, info, options)
+                info.svsprod_sym = svsprod_common_sym + info.stems_sym[perm[nvp], :]
+                isc = isf_cover_stem_lin_bis(svec, info, options)
                 info.cput_cover += tok()
             else
                 @suppress begin
                     tick()
                 end
-                isc = isf_cover_stem_H(svec, perm, info, options)
+                isc = isf_cover_stem_lin(svec, perm, info, options)
                 info.cput_cover += tok()
             end
         else
@@ -177,15 +175,15 @@ function isf_rec_nod!(V::Matrix, svec::Vector{Int}, perm::Vector{Int}, type::Str
                 @suppress begin
                     tick()
                 end
-                info.svsprod_sym  = svsprod_common_sym + info.stems_sym[perm[nvp],:]
-                info.svsprod_asym = svsprod_common_asym + info.stems_asym[perm[nvp],:]
-                isc = isf_cover_stem_nH_bis(svec, info, options)
+                info.svsprod_sym  = svsprod_common_sym + info.stems_sym[perm[nvp], :]
+                info.svsprod_asym = svsprod_common_asym + info.stems_asym[perm[nvp], :]
+                isc = isf_cover_stem_aff_bis(svec, info, options)
                 info.cput_cover += tok()
             else
                 @suppress begin
                     tick()
                 end
-                isc = isf_cover_stem_nH(svec, perm, info, options)
+                isc = isf_cover_stem_aff(svec, perm, info, options)
                 info.cput_cover += tok()
             end
         end
@@ -208,28 +206,24 @@ end
 #-----------------------------------------------------------------------
 
 """
-`isf_rec_nod_HnH!(V, svec, perm, type, info, options, values)`
+`isf_rec_nod_comp!(V, svec, perm, type, info, options, values)`
 
 Recursive procedures forming the S-tree, without using directions. 
-These versions with _nod are shorter and 'simpler' than the versions 
-with, as they 'only' look if a current sign vector covers one of the
-stem vectors. 
-The H and nH versions are extremely similar, but a  bit simpler so 
-done together in a separate function. 
+These versions with _nod avoid using an external solver, as they 
+'only' look if a current sign vector covers one of the stem vectors. 
 
-The mixed HnH version is different enough that it was done in another
-function, though it remains quite similar. It uses additional inputs
-HnH_info, symmetry_info, which tell the current state of the recursion. 
-- HnH_info == 0 means the recursion is in the 'natural' state, (R^n)
-- HnH_info == 1 means the recursion is in the 'upgraded' state, i.e.,
+The compact version works as follows: it uses additional inputs
+comp_info, symmetry_info, which tell the current state of the recursion. 
+- comp_info == 0 means the recursion is in the 'natural' state, (R^n)
+- comp_info == 1 means the recursion is in the 'upgraded' state, i.e.,
   the current branch is V-infeasible but Vt-feasible
 symmetry_info is a sign telling which sign vector is really in S
 (one could use only symmetry_info and "if symmetry_info != 0"...)
 """
-function isf_rec_nod_HnH!(Vt::Matrix, svec::Vector{Int}, perm::Vector{Int}, HnH_info::Int, symmetry_info::Int, info::Info, options::Options, values::Values)
+function isf_rec_nod_comp!(Vt::Matrix, svec::Vector{Int}, perm::Vector{Int}, comp_info::Int, symmetry_info::Int, info::Info, options::Options, values::Values)
     info.flag = values.success
 
-    p   = size(Vt,2)
+    p   = size(Vt, 2)
     nv  = length(svec)
     nvp = nv+1
 
@@ -249,7 +243,7 @@ function isf_rec_nod_HnH!(Vt::Matrix, svec::Vector{Int}, perm::Vector{Int}, HnH_
     ## no heuristic about vector order in these versions
 
     svec_base = copy(svec)
-    svec = [svec_base;+1]
+    svec = [svec_base; +1]
     next_str = "+1"
     info.nb_sv_checks += 1
 
@@ -257,15 +251,15 @@ function isf_rec_nod_HnH!(Vt::Matrix, svec::Vector{Int}, perm::Vector{Int}, HnH_
         tick()
     end
     if options.svsprod
-        info.svsprod_asym += info.stems_asym[perm[nvp],:]
+        info.svsprod_asym += info.stems_asym[perm[nvp], :]
 
         # modifying the symmetric one only if basic state
-        if HnH_info == 0
-            info.svsprod_sym += info.stems_sym[perm[nvp],:]
+        if comp_info == 0
+            info.svsprod_sym += info.stems_sym[perm[nvp], :]
         end
-        covering_index, detail, sgn = isf_cover_stem_HnH_bis(svec, HnH_info, info, options)
+        covering_index, detail, sgn = isf_cover_stem_comp_bis(svec, comp_info, info, options)
     else
-        covering_index, detail, sgn = isf_cover_stem_HnH(svec, perm, HnH_info, info, options)
+        covering_index, detail, sgn = isf_cover_stem_comp(svec, perm, comp_info, info, options)
     end
     info.cput_cover += tok()
 
@@ -280,7 +274,7 @@ function isf_rec_nod_HnH!(Vt::Matrix, svec::Vector{Int}, perm::Vector{Int}, HnH_
 
             symmetry_info_local = -sgn
             if p > nvp 
-                isf_rec_nod_HnH!(Vt, svec, perm, 1, symmetry_info_local, info, options, values)
+                isf_rec_nod_comp!(Vt, svec, perm, 1, symmetry_info_local, info, options, values)
                 info.flag > 0 && return info
             else
                 info.ns += 1        # here we know the current level has been stopped AND is the final level, so just that is fine
@@ -298,68 +292,68 @@ function isf_rec_nod_HnH!(Vt::Matrix, svec::Vector{Int}, perm::Vector{Int}, HnH_
 
         ## (*) but if the first tested sign (0) is infeasible, then the other is necessarily feasible
 
-        svec = [svec_base;-1] # the other sign
+        svec = [svec_base; -1] # the other sign
         next_str = "-1"
 
         if p > nvp 
             if options.svsprod
-                info.svsprod_asym = svsprod_common_asym - info.stems_asym[perm[nvp],:]
+                info.svsprod_asym = svsprod_common_asym - info.stems_asym[perm[nvp], :]
 
-                if HnH_info == 0
-                    info.svsprod_sym  = svsprod_common_sym - info.stems_sym[perm[nvp],:]
+                if comp_info == 0
+                    info.svsprod_sym  = svsprod_common_sym - info.stems_sym[perm[nvp], :]
                 end
             end
-            isf_rec_nod_HnH!(Vt, svec, perm, HnH_info, symmetry_info, info, options, values)
+            isf_rec_nod_comp!(Vt, svec, perm, comp_info, symmetry_info, info, options, values)
             info.flag > 0 && return info
         else
             if symmetry_info == 0   # the recurrence is still symmetric so both are added
                 info.ns += 2
                 if options.s
-                    push!(info.s, zeros(Int,p))
+                    push!(info.s, zeros(Int, p))
                     info.s[info.ns-1][perm] = svec 
-                    push!(info.s, zeros(Int,p))
+                    push!(info.s, zeros(Int, p))
                     info.s[info.ns][perm] = - svec 
                 end
             else # symmetry_info ∈ {±1}; the recurrence is not symmetric anymore so only the right one is added
                 info.ns += 1
                 if options.s
-                    push!(info.s, zeros(Int,p))
+                    push!(info.s, zeros(Int, p))
                     if symmetry_info == -1
                         info.s[info.ns][perm] = - svec # update to put in the right one
                     else
-                        info.s[info.ns][perm] = svec # update to put in the right one
+                        info.s[info.ns][perm] =   svec # update to put in the right one
                     end
                 end
             end
         end
     else    # !isempty(covering_index) is false, so covering_index is empty: the recurrence is continued without changing the status
         if p > nvp
-            isf_rec_nod_HnH!(Vt, svec, perm, HnH_info, symmetry_info, info, options, values)
+            isf_rec_nod_comp!(Vt, svec, perm, comp_info, symmetry_info, info, options, values)
             info.flag > 0 && return info
         else
             if symmetry_info == 0   # the recurrence is still symmetric so both are added
                 info.ns += 2
                 if options.s
-                    push!(info.s, zeros(Int,p))
+                    push!(info.s, zeros(Int, p))
                     info.s[info.ns-1][perm] = svec 
-                    push!(info.s, zeros(Int,p))
+                    push!(info.s, zeros(Int, p))
                     info.s[info.ns][perm] = - svec 
                 end
             else # symmetry_info ∈ {±1}; the recurrence is not symmetric anymore so only the right one is added
                 info.ns += 1
                 if options.s
-                    push!(info.s, zeros(Int,p))
+                    push!(info.s, zeros(Int, p))
                     if symmetry_info == -1
                         info.s[info.ns][perm] = - svec # update to put in the right one
                     else
-                        info.s[info.ns][perm] = svec # update to put in the right one
+                        info.s[info.ns][perm] =   svec # update to put in the right one
                     end
                 end
             end
         end
 
         # now the other sign is checked
-        svec = [svec_base;-1]
+        svec = [svec_base; -1]
         info.nb_sv_checks += 1
         next_str = "-1"
 
@@ -367,27 +361,27 @@ function isf_rec_nod_HnH!(Vt::Matrix, svec::Vector{Int}, perm::Vector{Int}, HnH_
             tick()
         end
         if options.svsprod
-            info.svsprod_asym = svsprod_common_asym - info.stems_asym[perm[nvp],:]
-            if HnH_info == 0
-                info.svsprod_sym = svsprod_common_sym - info.stems_sym[perm[nvp],:]
+            info.svsprod_asym = svsprod_common_asym - info.stems_asym[perm[nvp], :]
+            if comp_info == 0
+                info.svsprod_sym = svsprod_common_sym - info.stems_sym[perm[nvp], :]
             end
-            covering_index, detail, sgn = isf_cover_stem_HnH_bis(svec, HnH_info, info, options)
+            covering_index, detail, sgn = isf_cover_stem_comp_bis(svec, comp_info, info, options)
         else
-            covering_index, detail, sgn = isf_cover_stem_HnH(svec, perm, HnH_info, info, options)
+            covering_index, detail, sgn = isf_cover_stem_comp(svec, perm, comp_info, info, options)
         end
         info.cput_cover += tok()
 
         if !covering_index # the recurrence is continued
             if p > nvp
-                isf_rec_nod_HnH!(Vt, svec, perm, HnH_info, symmetry_info, info, options, values)
+                isf_rec_nod_comp!(Vt, svec, perm, comp_info, symmetry_info, info, options, values)
                 info.flag > 0 && return info
             else
                 if symmetry_info == 0   # the recurrence is still symmetric so both are added
                     info.ns += 2
                     if options.s
-                        push!(info.s, zeros(Int,p))
+                        push!(info.s, zeros(Int, p))
                         info.s[info.ns-1][perm] = svec 
-                        push!(info.s, zeros(Int,p))
+                        push!(info.s, zeros(Int, p))
                         info.s[info.ns][perm] = - svec 
                     end
                 else # symmetry_info ∈ {±1}; the recurrence is not symmetric anymore so only the right one is added
@@ -413,7 +407,7 @@ function isf_rec_nod_HnH!(Vt::Matrix, svec::Vector{Int}, perm::Vector{Int}, HnH_
 
                 symmetry_info_local = -sgn
                 if p > nvp 
-                    isf_rec_nod_HnH!(Vt, svec, perm, 1, symmetry_info_local, info, options, values)
+                    isf_rec_nod_comp!(Vt, svec, perm, 1, symmetry_info_local, info, options, values)
                     info.flag > 0 && return info
                 else
                     info.ns += 1        # here we know the current level has been stopped AND is the final level, so just that is fine

@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -31,6 +31,7 @@
 
 """
 `options, info = isf_check(options, values, info)`
+
 preliminary check on some values of options
 """
 function isf_check(options::Options, values::Values, info::Info)
@@ -106,7 +107,7 @@ function isf_check(options::Options, values::Values, info::Info)
         info.flag = values.fail_argument
         println("\n### isf_check: options.wechelon should be an boolean\n")
     end
-    
+
     # checking options.wechelon_svsprod_choice
     if !(options.wechelon_svsprod_choice isa Bool)
         info.flag = values.fail_argument

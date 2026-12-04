@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -42,24 +42,24 @@ checking if some parts of the matrix are (close to) zero.
 
 function isf_choose_wechelon_option!(V::Matrix, Q, R, info::Info, options::Options)
     
-    p = size(V,2)
+    p = size(V, 2)
     r = info.r
 
     if r <= 3                                           # the rank is small enough so the circuits will be too
         options.wechelon = false                        # therefore no recursive computation
     else
-        n = size(Q,1)                               
+        n = size(Q, 1)                               
         l = []
         for i in 1:n
-            if norm(R[i,r+1:p]) < options.tol_nonzero_q # if true, then a part of R is zero, which, by the QR factorization, suggests there might be a subarrangement 
-                l = append!(l,i)                        # of small intrinsic dimension
+            if norm(R[i, r+1:p]) < options.tol_nonzero_q# if true, then a part of R is zero, which, by the QR factorization, suggests there might be a subarrangement 
+                l = append!(l, i)                       # of small intrinsic dimension
             end
         end
-        rest = setdiff(1:n,l)
+        rest = setdiff(1:n, l)
         c = 0
         for i in 1:n                                    
-            if norm(Q[i,rest]) < options.tol_nonzero_q  # then one checks if Q has zeros on the complementary indices rest = [1:n] \ l
-                c += 1                                  # c counts the number of zero lines in V[:,r+1:p]
+            if norm(Q[i, rest]) < options.tol_nonzero_q # then one checks if Q has zeros on the complementary indices rest = [1:n] \ l
+                c += 1                                  # c counts the number of zero lines in V[:, r+1:p]
             end
         end
 
@@ -113,4 +113,3 @@ function isf_choose_svsprods_option!(V::Matrix, info::Info, options::Options)
         end
     end
 end
-

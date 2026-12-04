@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -36,6 +36,7 @@
 
 """
 `b = isf_binary_minus(b)`
+
 Binary decrease: makes the zeros to 1 and the first 1 to zero.
 """
 function isf_binary_minus(b::Vector{Int64})
@@ -57,6 +58,7 @@ end
 
 """
 `b = isf_binary_plus(b)`
+
 Binary increase: makes the ones to zero and the first zero to 1.
 """
 function isf_binary_plus(b::Vector{Int64})
@@ -80,6 +82,7 @@ end
 
 """
 `b = isf_decrement_s(s)`
+
 Binary decrease: makes the zeros to 1 and the first 1 to zero
 for a sign vector.
 """
@@ -97,6 +100,7 @@ end
 
 """
 `b = isf_increment_s(s)`
+
 Binary increase: makes the ones to zero and the first zero to 1
 for a sign vector.
 """

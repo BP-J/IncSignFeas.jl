@@ -1,18 +1,18 @@
 #-----------------------------------------------------------------------
 #-----------------------------------------------------------------------
-# Version 0.1, 2025.
+# Version 1.1, 2026.
 #
 # If you found this piece of software useful, please cite the paper:
 # J.-P. Dussault, J.Ch. Gilbert, B. Plaquevent-Jourdain,
 # "Primal and Dual Approaches for the Chamber Enumeration
-# of real hyperplane arrangements", 2025.
+# of real hyperplane arrangements", 2026.
 #
 # Authors:
 # - Jean-Pierre Dussault (Univ. of Sherbrooke, Canada),
 # - Jean Charles Gilbert (INRIA, France),
 # - Baptiste Plaquevent-Jourdain (INRIA & Univ. of Sherbrooke, Canada).
 #
-# Copyright 2025, INRIA (France) and Univ. of Sherbrooke (Canada).
+# Copyright 2026, INRIA (France) and Univ. of Sherbrooke (Canada).
 #
 # ISF is distributed under the terms of the Q Public License version
 # 1.0.
@@ -31,8 +31,7 @@
 
 ###
 # Not a particular function but defines some basic pieces reused later
-# such as structures, type converting functions and so on.
-
+# such as structures, type-converting functions and so on.
 
 #-----------------------------------------------------------------------
 ##### Structures
@@ -105,6 +104,7 @@ end
 
 """
 `options = isf_get_options()`
+
 Initialization of options to default values. 
 """
 function isf_get_options()
@@ -114,18 +114,23 @@ function isf_get_options()
 end
 
 """
-`options = isf_get_options()`
+`info = isf_get_info()`
+
 Initialization of info to default values (modified by the algorithm). 
 """
 function isf_get_info()
-    info = Info(0, 0, 0, Vector{Vector{Int64}}(undef, 0), Set(), 0, 0, 0, 0, 0, 0, 0, 0, 0, Vector{Int64}(undef,0), Vector{Int64}(undef,0), 
-    0.0, 0.0, 0.0, 0.0, Matrix{Int64}(undef, 0, 0), Matrix{Int64}(undef, 0, 0), ElasticMatrix{Int64}(undef, 0, 0), ElasticMatrix{Int64}(undef, 0, 0), Vector{Int64}(undef,0), Vector{Int64}(undef,0), 
+    info = Info(0, 0, 0, Vector{Vector{Int64}}(undef, 0), Set(), 
+    0, 0, 0, 0, 0, 0, 0, 0, 0, Vector{Int64}(undef,0), Vector{Int64}(undef,0), 
+    0.0, 0.0, 0.0, 0.0, Matrix{Int64}(undef, 0, 0), Matrix{Int64}(undef, 0, 0), 
+    ElasticMatrix{Int64}(undef, 0, 0), ElasticMatrix{Int64}(undef, 0, 0), 
+    Vector{Int64}(undef,0), Vector{Int64}(undef,0), 
     Vector{Vector{Int64}}(undef, 0), Vector{Vector{Int64}}(undef, 0))
     return info
 end
 
 """
-`options = isf_get_values()`
+`values = isf_get_values()`
+
 Initialization of values to default values (unused). 
 """
 function isf_get_values()
@@ -139,6 +144,7 @@ end
 
 """
 `options = options_from_algo(algo, symmetry, tol_coordinates, tol_nonzero)`
+
 Adjustment of the options to the algorithm. 
 """
 function options_from_algo(algo::Int, symmetry::Bool, tol_coordinates::Float64=100000*eps(), tol_nonzero::Float64=1000*eps())
@@ -167,6 +173,7 @@ end
 
 """
 `options = options_rationals(symmetry, version)`
+
 Initialization of options in rational coordinates. 
 """
 function options_rationals(symmetry, version)
