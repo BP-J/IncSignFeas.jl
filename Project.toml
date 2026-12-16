@@ -1,6 +1,6 @@
 name = "IncSignFeas"
 uuid = "f97a4e46-c504-430b-95a5-8a62ba574f60"
-version = "1.1.4"
+version = "1.1.5"
 authors = ["Baptiste Plaquevent-Jourdain", "Jean-Pierre Dussault", "Jean Charles Gilbert"]
 
 [deps]

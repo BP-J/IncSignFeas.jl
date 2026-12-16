@@ -702,7 +702,7 @@ function tables_affine(list_instances, detail_level, output_format)
         p13 = performance_profile(PlotsBackend(), PerformanceProfile_Fig75_BL, ["PD_C", "PD_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.5, PD_C vs PD_S"
         p14 = performance_profile(PlotsBackend(), PerformanceProfile_Fig75_BR, ["D_C", "D_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.5, D_C vs D_S"
 
-        plot_detailed = plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, layout=layout_all, size = (1500, 800))
+        plot_detailed = plot(p1, p2, p3, p6, p4, p5, p7, p8, p11, p12, p9, p10, p13, p14, layout=layout_all, size = (1500, 800)) # order is due to ordering rules
         display(plot_detailed)
     end
     
