@@ -117,7 +117,7 @@ function tables_affine(list_instances, detail_level, output_format)
 
         (matrice, sym) = name()
         if sym
-            Nsym += 
+            Nsym += 1
         end
         # if name in [list_perm ; list_threshold ; list_resonance ; list_crosspoly ; list_demicube]
         #     (matrice, sym) = name()    # retrieve data, by adding zeros for the experiments below
