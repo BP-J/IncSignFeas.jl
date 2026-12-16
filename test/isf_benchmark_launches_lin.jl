@@ -35,15 +35,15 @@ using DelimitedFiles
 using Printf
 
 list_instances_rand = ["rand_4_8_2.txt", "rand_7_8_4.txt", "rand_7_9_4.txt", "rand_7_10_5.txt", "rand_7_11_4.txt", "rand_7_12_6.txt", "rand_7_13_5.txt", "rand_7_14_7.txt", "rand_8_15_7.txt", "rand_9_16_8.txt", "rand_10_17_9.txt"]
-list_instances_2d = ["degen2d_20_4.txt", "degen2d_20_5.txt", "degen2d_20_6.txt", "degen2d_20_7.txt", "degen2d_20_8.txt"]
+list_instances_2d = ["2d_4_20.txt", "2d_5_20.txt", "2d_6_20.txt", "2d_7_20.txt", "2d_8_20.txt"]
 list_instances_srand = ["srand_8_20_2.txt", "srand_8_20_4.txt", "srand_8_20_6.txt"]
 list_instances_perm = ["perm_5.txt", "perm_6.txt", "perm_7.txt", "perm_8.txt"]
-list_instances_ratio = ["ratio_20_3_7.txt", "ratio_20_3_9.txt", "ratio_20_4_7.txt", "ratio_20_4_9.txt", "ratio_20_5_7.txt", "ratio_20_5_9.txt", "ratio_20_6_7.txt", "ratio_20_6_9.txt", "ratio_20_7_7.txt", "ratio_20_7_9.txt"]
+list_instances_ratio = ["ratio_3_20_7.txt", "ratio_3_20_9.txt", "ratio_4_20_7.txt", "ratio_4_20_9.txt", "ratio_5_20_7.txt", "ratio_5_20_9.txt", "ratio_6_20_7.txt", "ratio_6_20_9.txt", "ratio_7_20_7.txt", "ratio_7_20_9.txt"]
 
-list_instances_threshold = ["BEK-threshold_3.txt", "BEK-threshold_4.txt", "BEK-threshold_5.txt"]
-list_instances_resonance = ["BEK-resonance_4.txt", "BEK-resonance_5.txt"] #, "BEK-resonance_6.txt"
-list_instances_demicube = ["BEK-demicube_4.txt", "BEK-demicube_5.txt", "BEK-demicube_6.txt"]
-list_instances_crosspoly = ["BEK-crosspoly_5.txt", "BEK-crosspoly_6.txt", "BEK-crosspoly_7.txt", "BEK-crosspoly_8.txt", "BEK-crosspoly_9.txt", "BEK-crosspoly_10.txt", "BEK-crosspoly_11.txt", "BEK-crosspoly_12.txt"]
+list_instances_threshold = ["threshold_3.txt", "threshold_4.txt", "threshold_5.txt"]
+list_instances_resonance = ["resonance_4.txt", "resonance_5.txt"] #, "resonance_6.txt"
+list_instances_demicube = ["demicube_4.txt", "demicube_5.txt", "demicube_6.txt"]
+list_instances_crosspoly = ["crosspoly_5.txt", "crosspoly_6.txt", "crosspoly_7.txt", "crosspoly_8.txt", "crosspoly_9.txt", "crosspoly_10.txt", "crosspoly_11.txt", "crosspoly_12.txt"]
 
 
 options_0 = Options(0, 0, false, HiGHS.Optimizer, false, true, 0, false, true, 100000*eps(), 1000*eps(), Float64[], false, false, true)
@@ -69,17 +69,13 @@ algos = [0,1,2,3,4,5,6,7]
 # algos = ["l"]
 
 # list_instances = [list_instances_rand ; list_instances_2d ; list_instances_srand ; list_instances_perm ; list_instances_ratio]
-list_instances = ["BEK-resonance_6.txt"]
+list_instances = ["resonance_6.txt"]
 
 ### end of the comparison for the recursive or not covering shenanigans
 
 for name in list_instances
 
-    if name[1:4] == "BEK-"
-        fullname = "linear_data/" * name[5:end]
-    else
-        fullname = "../../complementarity-internship-2021/papers/1-bdiffmin-affine/matlab/isf/data/data_" * name
-    end
+    fullname = "linear_data/" * name
     matrice = readdlm(fullname)
     
     println(name)
@@ -288,10 +284,10 @@ for name in list_instances
 
     if 6 in algos
         # options_for_6 = Options(6, 3, true, 1, 1, true, 0, 3, false, true, 0, 0, true, true)
-        # if name in ["rand_10_17_9.txt", "srand_8_20_4.txt", "srand_8_20_6.txt", "perm_8.txt", "ratio_20_4_7.txt", "ratio_20_4_9.txt", "ratio_20_5_7.txt", "ratio_20_5_9.txt", "ratio_20_6_7.txt", "ratio_20_6_9.txt", "ratio_20_7_7.txt", "ratio_20_7_9.txt"]
+        # if name in ["rand_10_17_9.txt", "srand_8_20_4.txt", "srand_8_20_6.txt", "perm_8.txt", "ratio_4_20_7.txt", "ratio_4_20_9.txt", "ratio_5_20_7.txt", "ratio_5_20_9.txt", "ratio_6_20_7.txt", "ratio_6_20_9.txt", "ratio_7_20_7.txt", "ratio_7_20_9.txt"]
         #     options_for_6.svsprod = true    # for these ones faster to use the recursive test
         # end
-        # if name in ["rand_4_8_2.txt", "degen2d_20_4.txt", "degen2d_20_5.txt", "degen2d_20_6.txt", "degen2d_20_7.txt", "degen2d_20_8.txt", "ratio_20_3_7.txt", "ratio_20_3_9.txt"]
+        # if name in ["rand_4_8_2.txt", "2d_4_20.txt", "2d_5_20.txt", "2d_6_20.txt", "2d_7_20.txt", "2d_8_20.txt", "ratio_3_20_7.txt", "ratio_3_20_9.txt"]
         #     options_for_6.wechelon = false  # for these ones faster NOT to use the echelon form (so by default we take it because there are less instances here)
         # end
 
@@ -350,7 +346,7 @@ for name in list_instances
         # if name in ["rand_9_16_8.txt", "rand_10_17_9.txt", "srand_8_20_4.txt", "srand_8_20_6.txt", "perm_7.txt", "perm_8.txt", "ratio_20_4_7.txt", "ratio_20_4_9.txt", "ratio_20_5_7.txt", "ratio_20_5_9.txt", "ratio_20_6_7.txt", "ratio_20_6_9.txt", "ratio_20_7_7.txt", "ratio_20_7_9.txt"]
         #     options_for_7.svsprod = true
         # end
-        # if name in ["rand_4_8_2.txt", "degen2d_20_4.txt", "degen2d_20_5.txt", "degen2d_20_6.txt", "degen2d_20_7.txt", "degen2d_20_8.txt", "ratio_20_3_7.txt", "ratio_20_3_9.txt"]
+        # if name in ["rand_4_8_2.txt", "2d_4_20.txt", "2d_5_20.txt", "2d_6_20.txt", "2d_7_20.txt", "2d_8_20.txt", "ratio_3_20_7.txt", "ratio_3_20_9.txt"]
         #     options_for_7.wechelon = false  # for these ones faster NOT to use the echelon form (so by default we take it because there are less instances here)
         # end
 

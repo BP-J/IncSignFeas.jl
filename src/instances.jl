@@ -34,7 +34,7 @@
 
 
 ## 2d instances
-function gen_2d_4(zer0 :: Bool = false, T = Float64)
+function gen_2d_4_20(zer0 :: Bool = false, T = Float64)
 
     Vt = T.([0	0	-1	5	-19	17	2	5	-1	7	5	12	5	-11	-1	-2	2	4	-16	-5
             0	0	3	-13	0	-17	-7	-2	-8	7	-11	-16	8	-3	13	-17	1	-8	-18	-10
@@ -48,7 +48,7 @@ function gen_2d_4(zer0 :: Bool = false, T = Float64)
     return Vt, zer0
 end
 
-function gen_2d_5(zer0 :: Bool = false, T = Float64)
+function gen_2d_5_20(zer0 :: Bool = false, T = Float64)
 
     Vt = T.([0	0	0	4	4	-8	20	17	17	-13	1	17	-2	-7	3	-17	-18	-3	-3	-1
             0	0	0	6	-18	18	-17	-7	-12	19	-6	-4	-19	6	3	-5	14	11	20	-6
@@ -63,7 +63,7 @@ function gen_2d_5(zer0 :: Bool = false, T = Float64)
     return Vt, zer0
 end
 
-function gen_2d_6(zer0 :: Bool = false, T = Float64)
+function gen_2d_6_20(zer0 :: Bool = false, T = Float64)
 
     Vt = T.([0	0	0	0	8	9	-16	-20	-3	0	14	-3	-6	9	-13	-15	-5	7	-20	8
             0	0	0	0	3	-1	2	-9	-3	-6	-2	0	-10	1	-6	-12	8	1	10	-5
@@ -79,7 +79,7 @@ function gen_2d_6(zer0 :: Bool = false, T = Float64)
     return Vt, zer0
 end
 
-function gen_2d_7(zer0 :: Bool = false, T = Float64)
+function gen_2d_7_20(zer0 :: Bool = false, T = Float64)
 
     Vt = T.([0	0	0	0	0	-11	-9	18	1	20	-1	-6	-16	16	-16	16	20	11	3	14
             0	0	0	0	0	-20	11	-8	13	6	8	12	-17	6	17	-19	-1	20	-15	1
@@ -96,7 +96,7 @@ function gen_2d_7(zer0 :: Bool = false, T = Float64)
     return Vt, zer0
 end
 
-function gen_2d_8(zer0 :: Bool = false, T = Float64)
+function gen_2d_8_20(zer0 :: Bool = false, T = Float64)
 
     Vt = T.([0	0	0	0	0	0	-9	17	13	15	-5	-5	-16	-5	-17	9	4	0	9	-14
             0	0	0	0	0	0	-7	9	9	-6	-12	-1	-17	7	-3	16	5	15	17	9
@@ -583,7 +583,7 @@ function gen_threshold_4(zer0 :: Bool = true, T = Float64)
             0	1	0	1	0	1	0	1
             0	0	1	1	0	0	1	1
             0	0	0	0	1	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -597,7 +597,7 @@ function gen_threshold_5(zer0 :: Bool = true, T = Float64)
             0	0	1	1	0	0	1	1	0	0	1	1	0	0	1	1
             0	0	0	0	1	1	1	1	0	0	0	0	1	1	1	1
             0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -612,7 +612,7 @@ function gen_threshold_6(zer0 :: Bool = true, T = Float64)
             0	0	0	0	1	1	1	1	0	0	0	0	1	1	1	1	0	0	0	0	1	1	1	1	0	0	0	0	1	1	1	1
             0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1
             0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -626,7 +626,7 @@ function gen_resonance_4(zer0 :: Bool = true, T = Float64)
             0	1	1	0	0	1	1	0	0	1	1	0	0	1	1
             0	0	0	1	1	1	1	0	0	0	0	1	1	1	1
             0	0	0	0	0	0	0	1	1	1	1	1	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -640,7 +640,7 @@ function gen_resonance_5(zer0 :: Bool = true, T = Float64)
             0	0	0	1	1	1	1	0	0	0	0	1	1	1	1	0	0	0	0	1	1	1	1	0	0	0	0	1	1	1	1
             0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1
             0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -655,7 +655,7 @@ function gen_resonance_6(zer0 :: Bool = true, T = Float64)
             0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1
             0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
             0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -671,7 +671,7 @@ function gen_crosspoly_6(zer0 :: Bool = true, T = Float64)
             0	0	1	0	0	0	0	-1	0	0
             0	0	0	1	0	0	0	0	-1	0
             0	0	0	0	1	0	0	0	0	-1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -687,7 +687,7 @@ function gen_crosspoly_7(zer0 :: Bool = true, T = Float64)
             0	0	0	1	0	0	0	0	0	-1	0	0
             0	0	0	0	1	0	0	0	0	0	-1	0
             0	0	0	0	0	1	0	0	0	0	0	-1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -704,7 +704,7 @@ function gen_crosspoly_8(zer0 :: Bool = true, T = Float64)
             0	0	0	0	1	0	0	0	0	0	0	-1	0	0
             0	0	0	0	0	1	0	0	0	0	0	0	-1	0
             0	0	0	0	0	0	1	0	0	0	0	0	0	-1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -722,7 +722,7 @@ function gen_crosspoly_9(zer0 :: Bool = true, T = Float64)
             0	0	0	0	0	1	0	0	0	0	0	0	0	-1	0	0
             0	0	0	0	0	0	1	0	0	0	0	0	0	0	-1	0
             0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	-1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -741,7 +741,7 @@ function gen_crosspoly_10(zer0 :: Bool = true, T = Float64)
             0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	-1	0	0
             0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	-1	0
             0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	-1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -761,7 +761,7 @@ function gen_crosspoly_11(zer0 :: Bool = true, T = Float64)
             0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	-1	0	0
             0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	-1	0
             0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	-1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -782,7 +782,7 @@ function gen_crosspoly_12(zer0 :: Bool = true, T = Float64)
             0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	-1	0	0
             0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	-1	0
             0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	-1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -804,7 +804,7 @@ function gen_crosspoly_13(zer0 :: Bool = true, T = Float64)
             0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	-1	0	0
             0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	-1	0
             0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	-1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -819,7 +819,7 @@ function gen_demicube_5(zer0 :: Bool = true, T = Float64)
             0	1	0	0	1	1	0	1
             0	0	1	0	1	0	1	1
             0	0	0	1	0	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -834,7 +834,7 @@ function gen_demicube_6(zer0 :: Bool = true, T = Float64)
             0	0	1	0	0	1	0	0	1	1	0	1	1	0	1	1
             0	0	0	1	0	0	1	0	1	0	1	1	0	1	1	1
             0	0	0	0	1	0	0	1	0	1	1	0	1	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -850,7 +850,7 @@ function gen_demicube_7(zer0 :: Bool = true, T = Float64)
             0	0	0	1	0	0	0	1	0	0	1	0	0	1	1	0	1	0	0	1	1	0	1	1	0	1	1	1	0	1	1	1
             0	0	0	0	1	0	0	0	1	0	0	1	0	1	0	1	0	1	0	1	0	1	1	0	1	1	1	0	1	1	1	1
             0	0	0	0	0	1	0	0	0	1	0	0	1	0	1	1	0	0	1	0	1	1	0	1	1	1	0	1	1	1	1	1])
-    if ~zer0
+    if zer0
         n, p = size(Vt)
         Vt = [Vt ; zeros(T, 1, p)]
     end
@@ -861,7 +861,7 @@ end
 ### instances lists
 # defines the groups of instances per types
 list_rand = [gen_rand_5_10, gen_rand_4_11, gen_rand_6_12, gen_rand_5_13, gen_rand_7_14, gen_rand_7_15, gen_rand_8_16, gen_rand_9_17] # gen_rand_2_8, gen_rand_4_8, gen_rand_4_9, 
-list_2d = [gen_2d_5, gen_2d_6, gen_2d_7, gen_2d_8] # gen_2d_4, 
+list_2d = [gen_2d_5_20, gen_2d_6_20, gen_2d_7_20, gen_2d_8_20] # gen_2d_4_20, 
 list_srand = [gen_srand_8_20_2, gen_srand_8_20_4, gen_srand_8_20_6]
 list_perm = [gen_perm_5, gen_perm_6, gen_perm_7, gen_perm_8]
 list_ratio = [gen_ratio_5_20_07, gen_ratio_5_20_09, gen_ratio_6_20_07, gen_ratio_6_20_09, gen_ratio_7_20_07, gen_ratio_7_20_09] # gen_ratio_3_20_07, gen_ratio_3_20_09, gen_ratio_4_20_07, gen_ratio_4_20_09, 
@@ -873,6 +873,6 @@ list_crosspoly = [gen_crosspoly_6, gen_crosspoly_7, gen_crosspoly_8, gen_crosspo
 # list with all the instances
 list_total = [list_rand ; list_2d ; list_srand ; list_perm ; list_ratio ; list_threshold ; list_resonance ; list_demicube ; list_crosspoly]
 # list with less of the instances
-list_short = [gen_rand_5_10, gen_rand_6_12, gen_2d_5, gen_2d_6, gen_srand_8_20_2, gen_perm_5, gen_perm_6, gen_ratio_5_20_07, gen_ratio_5_20_09, gen_threshold_4, gen_resonance_4, gen_demicube_5, gen_crosspoly_6, gen_crosspoly_7]
+list_short = [gen_rand_5_10, gen_rand_6_12, gen_2d_5_20, gen_2d_6_20, gen_srand_8_20_2, gen_perm_5, gen_perm_6, gen_ratio_5_20_07, gen_ratio_5_20_09, gen_threshold_4, gen_resonance_4, gen_demicube_5, gen_crosspoly_6, gen_crosspoly_7]
 # loist with just a few instances 
-list_small = [gen_rand_5_10, gen_perm_5, gen_crosspoly_6]
+list_small = [gen_rand_5_10, gen_2d_5_20, gen_perm_5, gen_crosspoly_6, gen_crosspoly_7]

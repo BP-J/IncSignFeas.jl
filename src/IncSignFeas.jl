@@ -49,6 +49,9 @@ using Random                            # for randomness in the generation
 using Combinatorics                     # for some instance generation
 using DataFrames                        # to gather data in some organized output
 using DelimitedFiles                    # to treat various types of files
+using SolverBenchmark                   # for performance profiles
+using BenchmarkProfiles                 # for performance profiles
+using Plots                             # for performance profiles
 
 ### other files
 include("isf_tools.jl")                     # short functions/structures/... used in the rest
@@ -108,7 +111,7 @@ export isf_cover_stem_lin, isf_cover_stem_aff, isf_cover_stem_comp, isf_cover_st
 export isf_first_lin!, isf_first_aff!, isf_first_comp!, isf_first_rc2018!, isf_rec_rc2018!, isf_rec_lin!, isf_rec_aff!, isf_rec_comp!, isf_rec_nod!, isf_rec_nod_comp!
 export isf_somesv_lin!, isf_somesv_aff!, isf_somesv_comp!, isf_storing!, isf_storing_comp!, isf_sv_add_lin!, isf_sv_add_aff!, isf_sv_add_comp!
 
-export gen_2d_4, gen_2d_5, gen_2d_6, gen_2d_7, gen_2d_8, gen_srand_8_20_2, gen_srand_8_20_4, gen_srand_8_20_6
+export gen_2d_4_20, gen_2d_5_20, gen_2d_6_20, gen_2d_7_20, gen_2d_8_20, gen_srand_8_20_2, gen_srand_8_20_4, gen_srand_8_20_6
 export gen_rand_2_8, gen_rand_4_8, gen_rand_4_9, gen_rand_5_10, gen_rand_4_11, gen_rand_5_13, gen_rand_6_12, gen_rand_7_14, gen_rand_7_15, gen_rand_8_16, gen_rand_9_17
 export gen_ratio_3_20_07, gen_ratio_3_20_09, gen_ratio_4_20_07, gen_ratio_4_20_09, gen_ratio_5_20_07, gen_ratio_5_20_09, gen_ratio_6_20_07, gen_ratio_6_20_09, gen_ratio_7_20_07, gen_ratio_7_20_09
 export gen_perm_4, gen_perm_5, gen_perm_6, gen_perm_7, gen_perm_8

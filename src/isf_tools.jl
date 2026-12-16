@@ -264,3 +264,42 @@ end
 function conv_nb_fig(value)
     return round(value, sigdigits=number_figures(value))
 end
+
+canonical(s) = s[1] == 1 ? s : -s
+
+function symsetdiff_bool(S1, S2)
+    return Set(canonical.(S1)) == Set(canonical.(S2))
+end
+
+function ascii_table(df)
+    cols = names(df)
+
+    # Convert values to strings
+    data = [[string(c) for c in cols]]
+
+    for row in eachrow(df)
+        push!(data, [
+            v isa AbstractFloat ? @sprintf("%.3f", v) : string(v)
+            for v in row
+        ])
+    end
+
+    widths = [
+        maximum(length(data[i][j]) for i in eachindex(data))
+        for j in eachindex(cols)
+    ]
+
+    line = "+" * join(["-"^(w+2) for w in widths], "+") * "+"
+
+    println(line)
+    for (i, row) in enumerate(data)
+        println("| " * join([
+            rpad(row[j], widths[j]) for j in eachindex(cols)
+        ], " | ") * " |")
+
+        if i == 1
+            println(line)
+        end
+    end
+    println(line)
+end

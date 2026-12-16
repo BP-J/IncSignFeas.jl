@@ -36,7 +36,7 @@ using Printf
 
 # types of instances
 instances_rand = ["rand_2_8", "rand_4_8", "rand_4_9", "rand_5_10", "rand_4_11", "rand_6_12", "rand_5_13", "rand_7_14", "rand_7_15", "rand_8_16", "rand_9_17"]
-instances_2d = ["2d_4", "2d_5", "2d_6", "2d_7", "2d_8"]
+instances_2d = ["2d_4_20", "2d_5_20", "2d_6_20", "2d_7_20", "2d_8_20"]
 instances_srand = ["srand_8_20_2", "srand_8_20_4", "srand_8_20_6"]
 instances_perm = ["perm_5", "perm_6", "perm_7", "perm_8"]
 instances_ratio = ["ratio_3_20_07", "ratio_3_20_09", "ratio_4_20_07", "ratio_4_20_09", "ratio_5_20_07", "ratio_5_20_09", "ratio_6_20_07", "ratio_6_20_09", "ratio_7_20_07", "ratio_7_20_09"]
@@ -47,9 +47,19 @@ instances_crosspoly = ["crosspoly_6", "crosspoly_7", "crosspoly_8", "crosspoly_9
 
 # example with all instances
 # list_instances = [instances_rand ; instances_2d ; instances_srand ; instances_perm ; instances_ratio ; instances_threshold ; instances_resonance ; instances_demicube ; instances_crosspoly]
-list_instances = [instances_perm ; instances_ratio ; instances_threshold ; instances_resonance ; instances_demicube ; instances_crosspoly]
-# list_instances = ["R_8_2"]
-# list_instances = ["threshold_3"]
+
+# list_instances = [instances_perm ; instances_ratio ; instances_threshold ; instances_resonance ; instances_demicube ; instances_crosspoly]
+
+# list_instances = instances_rand
+# list_instances = instances_2d
+# list_instances = instances_srand
+# list_instances = instances_perm
+# list_instances = instances_ratio
+# linear ones
+# list_instances = instances_threshold
+# list_instances = instances_resonance
+# list_instances = instances_demicube
+# list_instances = instances_crosspoly
 
 # explicit possible options
 options_0 = Options(0, 0, false, HiGHS.Optimizer, false, true, 0, false, false, 100000*eps(), 1000*eps(), Float64[], false, false, true)
@@ -118,7 +128,7 @@ for name in list_instances
         n, p = size(matrice)
         matrice = [matrice ; zeros(Int,1,p)]
     else
-        fullname = "affine_data/data_aff_" * name * ".txt"
+        fullname = "affine_data/" * name * ".txt"
         matrice = readdlm(fullname)
     end
 
@@ -298,7 +308,7 @@ for name in list_instances
 
     if sym
         if name[1:4] == "perm"
-            fullname = "linear_data/" * "data_" * name * ".txt"
+            fullname = "linear_data/" * name * ".txt"
             matrice = readdlm(fullname)
         else
             matrice = matrice[1:n,:]
@@ -663,11 +673,10 @@ for name in list_instances
             # println(length(setdiff(info_0_s.s, info_0.s)))
             println("$(name) has an issue between 0 and 0s")
         else
-            sd = setdiff(info_0_s.s, info_0.s)
-            if length(sd) == 0
+            if symsetdiff_bool(info_0_s.s, info_0.s)
                 println("there is equality between 0 and 0_s")
             else
-                println(length(sd))
+                println(length(setdiff(info_0_s.s, info_0.s)))
                 println("$(name) has an issue between 0 and 0_s")
             end
         end
@@ -677,11 +686,10 @@ for name in list_instances
             # println(length(setdiff(info_1_s.s, info_0_s.s)))
             println("$(name) has an issue between 0 and 1")
         else
-            sd = setdiff(info_0_s.s, info_1_s.s)
-            if length(sd) == 0
+            if symsetdiff_bool(info_0_s.s, info_1_s.s)
                 println("there is equality between 0 and 1")
             else
-                println(length(sd))
+                println(length(setdiff(info_0_s.s, info_1_s.s)))
                 println("$(name) has an issue between 0 and 1")
             end
         end
@@ -691,11 +699,10 @@ for name in list_instances
             # println(length(setdiff(info_2_s.s, info_1_s.s)))
             println("$(name) has an issue between 1 and 2")
         else
-            sd = setdiff(info_1_s.s, info_2_s.s)
-            if length(sd) == 0
+            if symsetdiff_bool(info_1_s.s, info_2_s.s)
                 println("there is equality between 1 and 2")
             else
-                println(length(sd))
+                println(length(setdiff(info_1_s.s, info_2_s.s)))
                 println("$(name) has an issue between 1 and 2")
             end
         end
@@ -705,11 +712,10 @@ for name in list_instances
             # println(length(setdiff(info_3_s.s, info_2_s.s)))
             println("$(name) has an issue between 2 and 3")
         else
-            sd = setdiff(info_2_s.s, info_3_s.s)
-            if length(sd) == 0
+            if symsetdiff_bool(info_2_s.s, info_3_s.s)
                 println("there is equality between 2 and 3")
             else
-                println(length(sd))
+                println(length(setdiff(info_2_s.s, info_3_s.s)))
                 println("$(name) has an issue between 2 and 3")
             end
         end
@@ -719,11 +725,10 @@ for name in list_instances
             # println(length(setdiff(info_4_s.s, info_3_s.s)))
             println("$(name) has an issue between 3 and 4")
         else
-            sd = setdiff(info_3_s.s, info_4_s.s)
-            if length(sd) == 0
+            if symsetdiff_bool(info_3_s.s, info_4_s.s)
                 println("there is equality between 3 and 4")
             else
-                println(length(sd))
+                println(length(setdiff(info_3_s.s, info_4_s.s)))
                 println("$(name) has an issue between 3 and 4")
             end
         end
@@ -739,11 +744,10 @@ for name in list_instances
             # println(length(setdiff(info_5_s.s, info_4_s.s)))
             println("$(name) has an issue between 4 and 5")
         else
-            sd = setdiff(info_4_s.s, info_5_s.s)
-            if length(sd) == 0
+            if symsetdiff_bool(info_4_s.s, info_5_s.s)
                 println("there is equality between 4 and 5")
             else
-                println(length(sd))
+                println(length(setdiff(info_4_s.s, info_5_s.s)))
                 println("$(name) has an issue between 4 and 5")
             end
         end
@@ -759,11 +763,10 @@ for name in list_instances
             # println(length(setdiff(info_6_s.s, info_5_s.s)))
             println("$(name) has an issue between 5 and 6")
         else
-            sd = setdiff(info_5_s.s, info_6_s.s)
-            if length(sd) == 0
+            if symsetdiff_bool(info_5_s.s, info_6_s.s)
                 println("there is equality between 5 and 6")
             else
-                println(length(sd))
+                println(length(setdiff(info_5_s.s, info_6_s.s)))
                 println("$(name) has an issue between 5 and 6")
             end
         end
@@ -779,11 +782,10 @@ for name in list_instances
             # println(length(setdiff(info_7_s.s, info_6_s.s)))
             println("$(name) has an issue between 6 and 7")
         else
-            sd = setdiff(info_6_s.s, info_7_s.s)
-            if length(sd) == 0
+            if symsetdiff_bool(info_6_s.s, info_7_s.s)
                 println("there is equality between 6 and 7")
             else
-                println(length(sd))
+                println(length(setdiff(info_6_s.s, info_7_s.s)))
                 println("$(name) has an issue between 6 and 7")
             end
         end

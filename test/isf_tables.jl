@@ -31,10 +31,6 @@
 
 ### File used to run some benchmark and comparisons - does not contain any function.
 
-# using DelimitedFiles
-# using Printf
-# using HiGHS
-
 #include("../src/isf_main.jl")   JPD
 #JPD
 include("../src/isf_benchmark_values.jl")          # tool used in other benchmarking functions   
@@ -57,7 +53,7 @@ include("../src/isf_benchmark_values.jl")          # tool used in other benchmar
 # list_short = ["rand_5_10", "rand_6_12", "2d_5", "2d_6", "srand_8_20_2", "perm_5", "perm_6", "ratio_5_20_07", "ratio_5_20_09", "threshold_4", "resonance_4", "demicube_5", "crosspoly_6", "crosspoly_7"]
 
 
-function tables_affine(list_instances)
+function tables_affine(list_instances, detail_level, output_format)
 
     ### For the algorithms 6 and 7, where all the stem vectors are computed, the code "chooses" what seems best for the svsprod and wechelon options, based on heuristics.
 
@@ -89,38 +85,45 @@ function tables_affine(list_instances)
     options_7s = Options(7, 0, false, HiGHS.Optimizer, false, true, 3, false, true, 100000*eps(), 1000*eps(), Float64[], false, false, false)   # D-S
 
 
-    DataFrames_times = DataFrame(Problems = Any[], RC = Float64[], RC_comp = Float64[], RC_ratio_comp = Float64[],
-                                    P = Float64[], P_ratio = Float64[], P_comp = Float64[], P_ratio_comp = Float64[], 
-                                    PD = Float64[], PD_ratio = Float64[], PD_comp = Float64[], PD_ratio_comp = Float64[], 
-                                    D = Float64[], D_ratio = Float64[], D_comp = Float64[], D_ratio_comp = Float64[])
+    DataFrames_times = DataFrame(Problems = Any[], RC = Float64[], RC_C = Float64[], ratio_RC_RC_C = Float64[],
+                                    P = Float64[], ratio_RC_P = Float64[], P_C = Float64[], ratio_RC_P_C = Float64[], 
+                                    PD = Float64[], ratio_RC_PD = Float64[], PD_C = Float64[], ratio_RC_PD_C = Float64[], 
+                                    D = Float64[], ratio_RC_D = Float64[], D_C = Float64[], ratio_RC_D_C = Float64[])
 
-    DataFrames_times_sym = DataFrame(Problems = Any[], RC = Float64[], RC_comp = Float64[], RC_ratio_comp = Float64[],
-                                    P = Float64[], P_ratio = Float64[], P_comp = Float64[], P_ratio_comp = Float64[], 
-                                    PD = Float64[], PD_ratio = Float64[], PD_comp = Float64[], PD_ratio_comp = Float64[], 
-                                    D = Float64[], D_ratio = Float64[], D_comp = Float64[], D_ratio_comp = Float64[],
-                                    RCs = Float64[], RCs_ratio = Float64[], Ps = Float64[], Ps_ratio = Float64[], 
-                                    PDs = Float64[], PDs_ratio = Float64[], Ds = Float64[], Ds_ratio = Float64[])
+    DataFrames_times_sym = DataFrame(Problems = Any[], RC = Float64[], RC_C = Float64[], ratio_RC_RC_C = Float64[],
+                                    P = Float64[], ratio_RC_P = Float64[], P_C = Float64[], ratio_RC_P_C = Float64[], 
+                                    PD = Float64[], ratio_RC_PD = Float64[], PD_C = Float64[], ratio_RC_PD_C = Float64[], 
+                                    D = Float64[], ratio_RC_D = Float64[], D_C = Float64[], ratio_RC_D_C = Float64[],
+                                    RC_S = Float64[], ratio_RC_RC_S = Float64[], P_S = Float64[], ratio_RC_P_S = Float64[], 
+                                    PD_S = Float64[], ratio_RC_PD_S = Float64[], D_S = Float64[], ratio_RC_D_S = Float64[])
 
-    DataFrames_tableA2 = DataFrame(Problems = Any[], RC_C = Float64[], ratio_RC_RCC = Float64[], ratio_RC_RCC_ = Float64[], P_C = Float64[], ratio_P_PC = Float64[], ratio_RC_PC = Float64[], 
-                                            PD_C = Float64[], ratio_PD_PDC = Float64[], ratio_RC_PDC = Float64[], D_C = Float64[], ratio_D_DC = Float64[], ratio_RC_DC = Float64[])
+    DataFrames_tableA2 = DataFrame(Problems = Any[], RC_C = Float64[], ratio_RC_RC_C = Float64[], P_C = Float64[], ratio_P_P_C = Float64[], ratio_RC_P_C = Float64[], 
+                                    PD_C = Float64[], ratio_PD_PD_C = Float64[], ratio_RC_PD_C = Float64[], D_C = Float64[], ratio_D_D_C = Float64[], ratio_RC_D_C = Float64[])
 
     DataFrames_table72 = DataFrame(Problems = Any[], n = Int[], p = Int[], Max_Circuits = Int[], Sym_stems = Int[], Asym_stems = Int[], Aug_stems = Int[], Aug_stems_bound = Int[], Chambers = Int[], Chambers_bound = Int[])
 
-    DataFrames_tableA3 = DataFrame(Problems = Any[], RC = Float64[], RC_C = Float64[], ratio_RC_RCC = Float64[], RC_S = Float64[], ratio_RC_RCS = Float64[], 
-                                    Primal = Float64[], ratio_RC_P = Float64[], Primal_C = Float64[], ratio_RC_P_C = Float64[], Primal_S = Float64[], ratio_RC_P_S = Float64[],
-                                    PD = Float64[], ratio_RC_PD = Float64[], PD_C = Float64[], ratio_RC_PD_C = Float64[], PD_S = Float64[], ratio_RC_PD_S = Float64[],
-                                    Dual = Float64[], ratio_RC_D = Float64[], Dual_C = Float64[], ratio_RC_D_C = Float64[], Dual_S = Float64[], ratio_RC_D_S = Float64[])
+    DataFrames_tableA3 = DataFrame(Problems = Any[], 
+                                    RC = Float64[], RC_C = Float64[], RC_S = Float64[], ratio_RC_RC_C = Float64[], ratio_RC_RC_S = Float64[], ratio_RC_C_RC_S = Float64[],
+                                    P = Float64[], P_C = Float64[], P_S = Float64[], ratio_P_PC = Float64[], ratio_P_P_S = Float64[], ratio_P_C_P_S = Float64[],
+                                    PD = Float64[], PD_C = Float64[], PD_S = Float64[], ratio_PD_PD_C = Float64[], ratio_PD_PD_S = Float64[], ratio_PD_C_PD_S = Float64[],
+                                    D = Float64[], D_C = Float64[], D_S = Float64[], ratio_D_D_C = Float64[], ratio_D_D_S = Float64[], ratio_D_C_D_S = Float64[])
+
+    N = length(list_instances)
+    Nsym = 0
 
     for DF_index in eachindex(list_instances)
 
         name = list_instances[DF_index]
 
-        if name in [list_threshold ; list_resonance ; list_crosspoly ; list_demicube]
-            (matrice, sym) = name(false)    # retrieve data, by adding zeros for the experiments below
-            sym = true
-        else
-            (matrice, sym) = name()         # retrieve data
+        (matrice, sym) = name()
+        if sym
+            Nsym += 
         end
+        # if name in [list_perm ; list_threshold ; list_resonance ; list_crosspoly ; list_demicube]
+        #     (matrice, sym) = name()    # retrieve data, by adding zeros for the experiments below
+        # else
+        #     (matrice, sym) = name()         # retrieve data
+        # end
 
         # if name[1:4] == "thre" || name[1:4] == "reso" || name[1:4] == "demi" || name[1:4] == "cros"
         #     fullname = "linear_data/" * name * ".txt"
@@ -233,7 +236,7 @@ function tables_affine(list_instances)
             if name == gen_resonance_6
                 count_7 = 50
                 info_7 = isf_get_info()
-                time_7, FLP_7, ILP_7, time_LP_7, avg_LP_7, prop_LP_7, syms_7, asyms_7, dupli_syms_7, dupli_asyms_7, time_sv_7, prop_sv_7, checks_7, detect_ratio_7, time_cover_7, avg_cover_7, prop_cover_7 = 10^8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+                time_7, FLP_7, ILP_7, time_LP_7, avg_LP_7, prop_LP_7, syms_7, asyms_7, dupli_syms_7, dupli_asyms_7, time_sv_7, prop_sv_7, checks_7, detect_ratio_7, time_cover_7, avg_cover_7, prop_cover_7 = Inf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             else
                 info_7 = isf(matrice, options_7)
                 count_7 = 1
@@ -355,7 +358,7 @@ function tables_affine(list_instances)
             if name == gen_resonance_6
                 count_15 = 50
                 info_15 = isf_get_info()
-                time_15, FLP_15, ILP_15, time_LP_15, avg_LP_15, prop_LP_15, syms_15, asyms_15, dupli_syms_15, dupli_asyms_15, time_sv_15, prop_sv_15, checks_15, detect_ratio_15, time_cover_15, avg_cover_15, prop_cover_15 = 10^8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+                time_15, FLP_15, ILP_15, time_LP_15, avg_LP_15, prop_LP_15, syms_15, asyms_15, dupli_syms_15, dupli_asyms_15, time_sv_15, prop_sv_15, checks_15, detect_ratio_15, time_cover_15, avg_cover_15, prop_cover_15 = Inf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             else
                 info_15 = isf(matrice, options_15)
                 count_15 = 1
@@ -478,7 +481,7 @@ function tables_affine(list_instances)
                 if name == gen_resonance_6
                     count_7s = 50
                     info_7s = isf_get_info()
-                    time_7s, FLP_7s, ILP_7s, time_LP_7s, avg_LP_7s, prop_LP_7s, syms_7s, asyms_7s, dupli_syms_7s, dupli_asyms_7s, time_sv_7s, prop_sv_7s, checks_7s, detect_ratio_7s, time_cover_7s, avg_cover_7s, prop_cover_7s = 10^8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+                    time_7s, FLP_7s, ILP_7s, time_LP_7s, avg_LP_7s, prop_LP_7s, syms_7s, asyms_7s, dupli_syms_7s, dupli_asyms_7s, time_sv_7s, prop_sv_7s, checks_7s, detect_ratio_7s, time_cover_7s, avg_cover_7s, prop_cover_7s = Inf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
                 else
                     info_7s = isf(matrice, options_7s)
                     count_7s = 1
@@ -514,7 +517,7 @@ function tables_affine(list_instances)
             push!(DataFrames_times, [name, time_0, time_8, time_0/time_8, time_3, time_0/time_3, time_11, time_0/time_11, 
                                     time_5, time_0/time_5, time_13, time_0/time_13, time_7, time_0/time_7, time_15, time_0/time_15])
 
-            push!(DataFrames_tableA2, [name, time_8, time_0/time_8, time_0/time_8, time_11, time_3/time_11, time_0/time_11, time_13, time_5/time_13, time_0/time_13, time_15, time_7/time_15, time_0/time_15])
+            push!(DataFrames_tableA2, [name, time_8, time_0/time_8, time_11, time_3/time_11, time_0/time_11, time_13, time_5/time_13, time_0/time_13, time_15, time_7/time_15, time_0/time_15])
             push!(DataFrames_table72, [name, nplus-1, p, binomial(p, nplus), info_7.nb_stems_sym, info_7.nb_stems_asym, info_15.nb_stems_asym, binomial(p, nplus+1), info_0.ns, isf_noncentral_max(p, nplus-1)])
 
         elseif sym == true
@@ -522,98 +525,186 @@ function tables_affine(list_instances)
                                         time_5, time_0/time_5, time_13, time_0/time_13, time_7, time_0/time_7, time_15, time_0/time_15,
                                         time_0s, time_0/time_0s, time_3s, time_0/time_3s, time_5s, time_0/time_5s, time_7s, time_0/time_7s])
             
-            push!(DataFrames_tableA2, [name, time_8, time_0/time_8, time_0/time_8, time_11, time_3/time_11, time_0/time_11, time_13, time_5/time_13, time_0/time_13, time_15, time_7/time_15, time_0/time_15])
+            push!(DataFrames_tableA2, [name, time_8, time_0/time_8, time_11, time_3/time_11, time_0/time_11, time_13, time_5/time_13, time_0/time_13, time_15, time_7/time_15, time_0/time_15])
             push!(DataFrames_table72, [name, nplus-1, p, binomial(p, nplus), info_7.nb_stems_sym, info_7.nb_stems_asym, info_15.nb_stems_asym, binomial(p, nplus), info_0.ns, isf_central_max(p, nplus-1)])
-            push!(DataFrames_tableA3, [name, time_0, time_8, time_0/time_8, time_0s, time_0/time_0s, time_3, time_0/time_3, time_11, time_0/time_11, time_3s, time_0/time_3s, 
-                                        time_5, time_0/time_5, time_13, time_0/time_13, time_5s, time_0/time_5s, time_7, time_0/time_7, time_15, time_0/time_15, time_7s, time_0/time_7s])
-
+            push!(DataFrames_tableA3, [name, time_0, time_8, time_0s, time_0/time_8, time_0/time_0s, time_8/time_0s, time_3, time_11, time_3s, time_3/time_11, time_3/time_3s, time_11/time_3s,
+                                        time_5, time_13, time_5s, time_5/time_13, time_5/time_5s, time_13/time_5s, time_7, time_15, time_7s, time_7/time_15, time_7/time_7s, time_15/time_7s])
         end
 
     end
 
     DataFrames_tableA1 = [DataFrames_times[:,[1,2,5,6,9,10,13,14]] ; DataFrames_times_sym[:,[1,2,5,6,9,10,13,14]]]
 
-    meanP = mean(DataFrames_tableA1[:,4])
-    medianP = median(DataFrames_tableA1[:,4])
-    meanPD = mean(DataFrames_tableA1[:,6])
-    medianPD = median(DataFrames_tableA1[:,6])
-    meanD = mean(DataFrames_tableA1[:,8])
-    medianD = median(DataFrames_tableA1[:,8])
+    mean_RC_P_A1 = mean(DataFrames_tableA1[:, 4])
+    median_RC_P_A1 = median(DataFrames_tableA1[:, 4])
+    mean_RC_PD_A1 = mean(DataFrames_tableA1[:, 6])
+    median_RC_PD_A1 = median(DataFrames_tableA1[:, 6])
+    mean_RC_D_A1 = mean(DataFrames_tableA1[:, 8])
+    median_RC_D_A1 = median(DataFrames_tableA1[:, 8])
 
-    push!(DataFrames_tableA1, ["Mean", "", "", conv_nb_fig(meanP), "", conv_nb_fig(meanPD), "", conv_nb_fig(meanD)], promote=true)
-    push!(DataFrames_tableA1, ["Median", "", "", conv_nb_fig(medianP), "", conv_nb_fig(medianPD), "", conv_nb_fig(medianD)], promote=true)
+    # push!(DataFrames_tableA1, ["Mean", "", "", conv_nb_fig(mean_RC_P_A1), "", conv_nb_fig(mean_RC_PD_A1), "", conv_nb_fig(mean_RC_D_A1)], promote=true)
+    # push!(DataFrames_tableA1, ["Median", "", "", conv_nb_fig(median_RC_P_A1), "", conv_nb_fig(median_RC_PD_A1), "", conv_nb_fig(median_RC_D_A1)], promote=true)
 
-    for i in 1:length(list_instances) # to put 3 numbers in the values instead of Float
-        for j in 2:8
-            DataFrames_tableA1[i,j] = conv_nb_fig(DataFrames_tableA1[i,j])
-        end
-    end
+    push!(DataFrames_tableA1, ["Mean", "", "", mean_RC_P_A1, "", mean_RC_PD_A1, "", mean_RC_D_A1], promote=true)
+    push!(DataFrames_tableA1, ["Median", "", "", median_RC_P_A1, "", median_RC_PD_A1, "", median_RC_D_A1], promote=true)
 
-    meanRCC1 = mean(DataFrames_tableA2[:,3])
-    medianRCC1 = median(DataFrames_tableA2[:,3])
-    meanRCC2 = mean(DataFrames_tableA2[:,4])
-    medianRCC2 = median(DataFrames_tableA2[:,4])
+    # for i in 1:length(list_instances) # to put 3 numbers in the values instead of Float
+    #     for j in 2:8
+    #         DataFrames_tableA1[i, j] = conv_nb_fig(DataFrames_tableA1[i, j])
+    #     end
+    # end
 
-    meanPC1 = mean(DataFrames_tableA2[:,6])
-    medianPC1 = median(DataFrames_tableA2[:,6])
-    meanPC2 = mean(DataFrames_tableA2[:,7])
-    medianPC2 = median(DataFrames_tableA2[:,7])
+    mean_RC_RC_C_A2 = mean(DataFrames_tableA2[:, 3])
+    median_RC_RC_C_A2 = median(DataFrames_tableA2[:, 3])
+    # meanRCC2 = mean(DataFrames_tableA2[:, 4])
+    # medianRCC2 = median(DataFrames_tableA2[:, 4])
 
-    meanPDC1 = mean(DataFrames_tableA2[:,9])
-    medianPDC1 = median(DataFrames_tableA2[:,9])
-    meanPDC2 = mean(DataFrames_tableA2[:,10])
-    medianPDC2 = median(DataFrames_tableA2[:,10])
+    mean_P_P_C_A2 = mean(DataFrames_tableA2[:, 5])
+    median_P_P_C_A2 = median(DataFrames_tableA2[:, 5])
+    mean_RC_P_C_A2 = mean(DataFrames_tableA2[:, 6])
+    median_RC_P_C_A2 = median(DataFrames_tableA2[:, 6])
 
-    meanDC1 = mean(DataFrames_tableA2[:,12])
-    medianDC1 = median(DataFrames_tableA2[:,12])
-    meanDC2 = mean(DataFrames_tableA2[:,13])
-    medianDC2 = median(DataFrames_tableA2[:,13])
+    mean_PD_PD_C_A2 = mean(DataFrames_tableA2[:, 8])
+    median_PD_PD_C_A2 = median(DataFrames_tableA2[:, 8])
+    mean_RC_PD_C_A2 = mean(DataFrames_tableA2[:, 9])
+    median_RC_PD_C_A2 = median(DataFrames_tableA2[:, 9])
 
-    push!(DataFrames_tableA2, ["Mean", "", conv_nb_fig(meanRCC1), conv_nb_fig(meanRCC2), "", conv_nb_fig(meanPC1), conv_nb_fig(meanPC2), "", conv_nb_fig(meanPDC1), conv_nb_fig(meanPDC2), "", conv_nb_fig(meanDC1), conv_nb_fig(meanDC2)], promote=true)
-    push!(DataFrames_tableA2, ["Median", "", conv_nb_fig(medianRCC1), conv_nb_fig(medianRCC2), "", conv_nb_fig(medianPC1), conv_nb_fig(medianPC2), "", conv_nb_fig(medianPDC1), conv_nb_fig(medianPDC2), "", conv_nb_fig(medianDC1), conv_nb_fig(medianDC2)], promote=true)
+    mean_D_D_C_A2 = mean(DataFrames_tableA2[:, 11])
+    median_D_D_C_A2 = median(DataFrames_tableA2[:, 11])
+    mean_RC_D_C_A2 = mean(DataFrames_tableA2[:, 12])
+    median_RC_D_C_A2 = median(DataFrames_tableA2[:, 12])
 
-    for i in 1:length(list_instances)
-        for j in 2:13
-            DataFrames_tableA2[i,j] = conv_nb_fig(DataFrames_tableA2[i,j])
-        end
-    end
+    # push!(DataFrames_tableA2, ["Mean", "", conv_nb_fig(mean_RC_RC_C_A2), conv_nb_fig(meanRCC2_A2), "", conv_nb_fig(mean_P_PC_A2), conv_nb_fig(mean_RC_PC_A2), "", conv_nb_fig(mean_PD_PD_C_A2), conv_nb_fig(mean_RC_PD_C_A2), "", conv_nb_fig(mean_D_D_C_A2), conv_nb_fig(mean_RC_D_C_A2)], promote=true)
+    # push!(DataFrames_tableA2, ["Median", "", conv_nb_fig(median_RC_RC_C_A2), conv_nb_fig(medianRCC2_A2), "", conv_nb_fig(median_P_PC_A2), conv_nb_fig(median_RC_PC_A2), "", conv_nb_fig(median_PD_PD_C_A2), conv_nb_fig(median_RC_PD_C_A2), "", conv_nb_fig(median_D_D_C_A2), conv_nb_fig(median_RC_D_C_A2)], promote=true)
 
-    meanRCC3 = mean(DataFrames_tableA3[:,4])
-    medianRCC3 = median(DataFrames_tableA3[:,4])
-    meanRCS = mean(DataFrames_tableA3[:,6])
-    medianRCS = median(DataFrames_tableA3[:,6])
+    push!(DataFrames_tableA2, ["Mean", "", mean_RC_RC_C_A2, "", mean_P_P_C_A2, mean_RC_P_C_A2, "", mean_PD_PD_C_A2, mean_RC_PD_C_A2, "", mean_D_D_C_A2, mean_RC_D_C_A2], promote=true)
+    push!(DataFrames_tableA2, ["Median", "", median_RC_RC_C_A2, "", median_P_P_C_A2, median_RC_P_C_A2, "", median_PD_PD_C_A2, median_RC_PD_C_A2, "", median_D_D_C_A2, median_RC_D_C_A2], promote=true)
 
-    meanRCP = mean(DataFrames_tableA3[:,8])
-    medianRCP = median(DataFrames_tableA3[:,8])
-    meanRCPC = mean(DataFrames_tableA3[:,10])
-    medianRCPC = median(DataFrames_tableA3[:,10])
-    meanRCPS = mean(DataFrames_tableA3[:,12])
-    medianRCPS = median(DataFrames_tableA3[:,12])
+    # for i in 1:length(list_instances)
+    #     for j in 2:12
+    #         DataFrames_tableA2[i, j] = conv_nb_fig(DataFrames_tableA2[i, j])
+    #     end
+    # end
 
-    meanRCPD = mean(DataFrames_tableA3[:,14])
-    medianRCPD = median(DataFrames_tableA3[:,14])
-    meanRCPDC = mean(DataFrames_tableA3[:,16])
-    medianRCPDC = median(DataFrames_tableA3[:,16])
-    meanRCPDS = mean(DataFrames_tableA3[:,18])
-    medianRCPDS = median(DataFrames_tableA3[:,18])
+    mean_RC_RC_C_A3 = mean(DataFrames_tableA3[:, 5])
+    median_RC_RC_C_A3 = median(DataFrames_tableA3[:, 5])
+    mean_RC_RC_S_A3 = mean(DataFrames_tableA3[:, 6])
+    median_RC_RC_S_A3 = median(DataFrames_tableA3[:, 6])
+    mean_RC_C_RC_S_A3 = mean(DataFrames_tableA3[:, 7])
+    median_RC_C_RC_S_A3 = median(DataFrames_tableA3[:, 7])
 
-    meanRCD = mean(DataFrames_tableA3[:,20])
-    medianRCD = median(DataFrames_tableA3[:,20])
-    meanRCDC = mean(DataFrames_tableA3[:,22])
-    medianRCDC = median(DataFrames_tableA3[:,22])
-    meanRCDS = mean(DataFrames_tableA3[:,24])
-    medianRCDS = median(DataFrames_tableA3[:,24])
+    mean_P_P_C_A3 = mean(DataFrames_tableA3[:, 11])
+    median_P_P_C_A3 = median(DataFrames_tableA3[:, 11])
+    mean_P_P_S_A3 = mean(DataFrames_tableA3[:, 12])
+    median_P_P_S_A3 = median(DataFrames_tableA3[:, 12])
+    mean_P_C_P_S_A3 = mean(DataFrames_tableA3[:, 13])
+    median_P_C_P_S_A3 = median(DataFrames_tableA3[:, 13])
 
-    push!(DataFrames_tableA3, ["Mean", "", "", conv_nb_fig(meanRCC3), "", conv_nb_fig(meanRCS), "", conv_nb_fig(meanRCP), "", conv_nb_fig(meanRCPC), "", conv_nb_fig(meanRCPS), "", conv_nb_fig(meanRCPD), "", conv_nb_fig(meanRCPDC), "", conv_nb_fig(meanRCPDS), "", conv_nb_fig(meanRCD), "", conv_nb_fig(meanRCDC), "", conv_nb_fig(meanRCDS)], promote=true)
-    push!(DataFrames_tableA3, ["Median", "", "", conv_nb_fig(medianRCC3), "", conv_nb_fig(medianRCS), "", conv_nb_fig(medianRCP), "", conv_nb_fig(medianRCPC), "", conv_nb_fig(medianRCPS), "", conv_nb_fig(medianRCPD), "", conv_nb_fig(medianRCPDC), "", conv_nb_fig(medianRCPDS), "", conv_nb_fig(medianRCD), "", conv_nb_fig(medianRCDC), "", conv_nb_fig(medianRCDS)], promote=true)
+    mean_PD_PD_C_A3 = mean(DataFrames_tableA3[:, 17])
+    median_PD_PD_C_A3 = median(DataFrames_tableA3[:, 17])
+    mean_PD_PD_S_A3 = mean(DataFrames_tableA3[:, 18])
+    median_PD_PD_S_A3 = median(DataFrames_tableA3[:, 18])
+    mean_PD_C_PD_S_A3 = mean(DataFrames_tableA3[:, 19])
+    median_PD_C_PD_S_A3 = median(DataFrames_tableA3[:, 19])
 
-    for i in 1:(size(DataFrames_tableA3,1)-2)
-        for j in 2:24
-            DataFrames_tableA3[i,j] = conv_nb_fig(DataFrames_tableA3[i,j])
-        end
-    end
+    mean_D_D_C_A3 = mean(DataFrames_tableA3[:, 23])
+    median_D_D_C_A3 = median(DataFrames_tableA3[:, 23])
+    mean_D_D_S_A3 = mean(DataFrames_tableA3[:, 24])
+    median_D_D_S_A3 = median(DataFrames_tableA3[:, 24])
+    mean_D_C_D_S_A3 = mean(DataFrames_tableA3[:, 25])
+    median_D_C_D_S_A3 = median(DataFrames_tableA3[:, 25])
+
+    # push!(DataFrames_tableA3, ["Mean", "", "", conv_nb_fig(meanRCC3_A3), "", conv_nb_fig(meanRCS_A3), "", conv_nb_fig(meanRCP_A3), "", conv_nb_fig(meanRCPC_A3), "", conv_nb_fig(meanRCPS_A3), "", conv_nb_fig(meanRCPD_A3), "", conv_nb_fig(meanRCPDC_A3), "", conv_nb_fig(meanRCPDS_A3), "", conv_nb_fig(meanRCD_A3), "", conv_nb_fig(meanRCDC_A3), "", conv_nb_fig(meanRCDS_A3)], promote=true)
+    # push!(DataFrames_tableA3, ["Median", "", "", conv_nb_fig(medianRCC3_A3), "", conv_nb_fig(medianRCS_A3), "", conv_nb_fig(medianRCP_A3), "", conv_nb_fig(medianRCPC_A3), "", conv_nb_fig(medianRCPS_A3), "", conv_nb_fig(medianRCPD_A3), "", conv_nb_fig(medianRCPDC_A3), "", conv_nb_fig(medianRCPDS_A3), "", conv_nb_fig(medianRCD_A3), "", conv_nb_fig(medianRCDC_A3), "", conv_nb_fig(medianRCDS_A3)], promote=true)
+
+    push!(DataFrames_tableA3, ["Mean", "", "", "", mean_RC_RC_C_A3, mean_RC_RC_S_A3, mean_RC_C_RC_S_A3, "", "", "", mean_P_P_C_A3, mean_P_P_S_A3, mean_P_C_P_S_A3, "", "", "", mean_PD_PD_C_A3, mean_PD_PD_S_A3, mean_PD_C_PD_S_A3 , "", "", "", mean_D_D_C_A3, mean_D_D_S_A3, mean_D_C_D_S_A3], promote=true)
+    push!(DataFrames_tableA3, ["Median", "", "", "", median_RC_RC_C_A3, median_RC_RC_S_A3, median_RC_C_RC_S_A3, "", "", "", median_P_P_C_A3, median_P_P_S_A3, median_P_C_P_S_A3, "", "", "", median_PD_PD_C_A3, median_PD_PD_S_A3, median_PD_C_PD_S_A3 , "", "", "", median_D_D_C_A3, median_D_D_S_A3, median_D_C_D_S_A3], promote=true)
+
+    DataFrames_tableA4 = DataFrames_tableA3[:, [1,14,15,16,17,18,19,20,21,22,23,24,25]]
+
+    # for i in 1:(size(DataFrames_tableA3,1)-2)
+    #     for j in 2:25
+    #         DataFrames_tableA3[i, j] = conv_nb_fig(DataFrames_tableA3[i, j])
+    #     end
+    # end
 
     # for more detailed results
     # return DataFrames_vector, DataFrames_times, DataFrames_times_sym, DataFrames_table72, DataFrames_tableA1, DataFrames_tableA2, DataFrames_tableA3
-    return DataFrames_table72, DataFrames_tableA1, DataFrames_tableA2, DataFrames_tableA3
+    
+    PerformanceProfile_Fig71 = Float64.(Array(DataFrames_tableA1[1:N, [2,3,5,7]]))
+
+    PerformanceProfile_Fig72_TL = Float64.(Array([DataFrames_tableA1[1:N, 2] DataFrames_tableA2[1:N,  2]]))
+    PerformanceProfile_Fig72_TR = Float64.(Array([DataFrames_tableA1[1:N, 3] DataFrames_tableA2[1:N,  4]]))
+    PerformanceProfile_Fig72_BL = Float64.(Array([DataFrames_tableA1[1:N, 5] DataFrames_tableA2[1:N,  7]]))
+    PerformanceProfile_Fig72_BR = Float64.(Array([DataFrames_tableA1[1:N, 7] DataFrames_tableA2[1:N, 10]]))
+
+    PerformanceProfile_Fig73 = Float64.(Array([DataFrames_tableA1[1:N, 2] DataFrames_tableA2[1:N, 7]]))
+
+    p1  = performance_profile(PlotsBackend(), PerformanceProfile_Fig71, ["RC", "P", "PD", "D"], xlabel="", ylabel="", legend=:bottomright)
+    p2  = performance_profile(PlotsBackend(), PerformanceProfile_Fig72_TL, ["RC", "RC_C"], xlabel="", ylabel="", legend=:bottomright)
+    p3  = performance_profile(PlotsBackend(), PerformanceProfile_Fig72_TR, ["P", "P_C"], xlabel="", ylabel="", legend=:bottomright)
+    p4  = performance_profile(PlotsBackend(), PerformanceProfile_Fig72_BL, ["PD", "PD_C"], xlabel="", ylabel="", legend=:bottomright)
+    p5  = performance_profile(PlotsBackend(), PerformanceProfile_Fig72_BR, ["D", "D_C"], xlabel="", ylabel="", legend=:bottomright)
+    p6  = performance_profile(PlotsBackend(), PerformanceProfile_Fig73, ["RC", "PD_C"], xlabel="", ylabel="", legend=:bottomright)
+
+    if detail_level == "not_detailed"
+        layout1 = @layout [
+                a{0.33w}  [b c; d e]  f{0.33w}
+            ]
+
+        plot_not_detailed = plot(p1, p2, p3, p4, p5, p6, layout=layout1, size = (1500, 400))
+        display(plot_not_detailed)
+    end
+
+    if detail_level == "detailed"
+
+        layout_all = @layout[
+                       a b c f
+                       _ d e _
+                       g h k l
+                       i j m n
+                   ]
+        if output_format == "ascii"
+            ascii_table(DataFrames_table72)
+            println()
+            ascii_table(DataFrames_tableA1)
+            println()
+            ascii_table(DataFrames_tableA2)
+            println()
+            ascii_table(DataFrames_tableA3[:, [1,2,3,4,5,6,7,8,9,10,11,12,13]])
+            println()
+            ascii_table(DataFrames_tableA4)
+        else # "DF"
+            rounded_formatter = (v, i, j) -> v isa AbstractFloat ? @sprintf("%.3f", v) : v
+            show(DataFrames_table72, allrows=true, allcols=true, formatters=rounded_formatter)
+            show(DataFrames_tableA1, allrows=true, allcols=true, formatters=rounded_formatter)
+            show(DataFrames_tableA2, allrows=true, allcols=true, formatters=rounded_formatter)
+            show(DataFrames_tableA3[:, [1,2,3,4,5,6,7,8,9,10,11,12,13]], allrows=true, allcols=true, formatters=rounded_formatter)
+            show(DataFrames_tableA4, allrows=true, allcols=true, formatters=rounded_formatter)
+        end
+
+        PerformanceProfile_Fig74_TL = Float64.(Array([DataFrames_tableA3[1:Nsym,  2] DataFrames_tableA3[1:Nsym,  4]]))
+        PerformanceProfile_Fig74_TR = Float64.(Array([DataFrames_tableA3[1:Nsym,  8] DataFrames_tableA3[1:Nsym, 10]]))
+        PerformanceProfile_Fig74_BL = Float64.(Array([DataFrames_tableA3[1:Nsym, 14] DataFrames_tableA3[1:Nsym, 16]]))
+        PerformanceProfile_Fig74_BR = Float64.(Array([DataFrames_tableA3[1:Nsym, 20] DataFrames_tableA3[1:Nsym, 22]]))
+
+        PerformanceProfile_Fig75_TL = Float64.(Array([DataFrames_tableA3[1:Nsym,  3] DataFrames_tableA3[1:Nsym,  4]]))
+        PerformanceProfile_Fig75_TR = Float64.(Array([DataFrames_tableA3[1:Nsym,  9] DataFrames_tableA3[1:Nsym, 10]]))
+        PerformanceProfile_Fig75_BL = Float64.(Array([DataFrames_tableA3[1:Nsym, 15] DataFrames_tableA3[1:Nsym, 16]]))
+        PerformanceProfile_Fig75_BR = Float64.(Array([DataFrames_tableA3[1:Nsym, 21] DataFrames_tableA3[1:Nsym, 22]]))
+
+        p7  = performance_profile(PlotsBackend(), PerformanceProfile_Fig74_TL, ["RC", "RC_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.4, RC vs RC_S"
+        p8  = performance_profile(PlotsBackend(), PerformanceProfile_Fig74_TR, ["P", "P_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.4, P vs P_S"
+        p9  = performance_profile(PlotsBackend(), PerformanceProfile_Fig74_BL, ["PD", "PD_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.4, PD vs PD_S"
+        p10 = performance_profile(PlotsBackend(), PerformanceProfile_Fig74_BR, ["D", "D_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.4, D vs D_S"
+        p11 = performance_profile(PlotsBackend(), PerformanceProfile_Fig75_TL, ["RC_C", "RC_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.5, RC_C vs RC_S"
+        p12 = performance_profile(PlotsBackend(), PerformanceProfile_Fig75_TR, ["P_C", "P_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.5, P_C vs P_S"
+        p13 = performance_profile(PlotsBackend(), PerformanceProfile_Fig75_BL, ["PD_C", "PD_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.5, PD_C vs PD_S"
+        p14 = performance_profile(PlotsBackend(), PerformanceProfile_Fig75_BR, ["D_C", "D_S"], xlabel="", ylabel="", legend=:bottomright) #, title="Figure 7.5, D_C vs D_S"
+
+        plot_detailed = plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, layout=layout_all, size = (1500, 800))
+        display(plot_detailed)
+    end
+    
+    return DataFrames_table72, DataFrames_tableA1, DataFrames_tableA2, DataFrames_tableA3[:, [1,2,3,4,5,6,7,8,9,10,11,12,13]], DataFrames_tableA4
 end

@@ -7,7 +7,8 @@ IncSignFeas (abbreviated as `isf`) is a `julia` code aimed at identifying the ch
 This package uses a tree structure introduced by [Rada and Černý](https://epubs.siam.org/doi/10.1137/15M1027930). 
 Several variants of this tree algorithms are proposed, some relying on linear optimization and some on stem vectors (related to signed circuits of matroids).
 For additional details, see [here](https://inria.hal.science/hal-05002249) and [here](https://bp-j.github.io/research/documentation_ISFjl.pdf). 
-To output the tables relevant in these documents, see the very end of this introduction. 
+
+To output the __tables relevant in these articles__, see the very end of this introduction. 
 
 ## Package presentation
 
@@ -57,14 +58,40 @@ which change some parameters of `info` and mostly the order in which `info.s` is
 
 To treat linear arrangements, input `V` (without a line of zeros for `t`) and replace `false` to `true` when defining the options. 
 
+In this case, only half the arrangement is generated (the whole arrangement is obtained by adding the opposite of each sign vector).
+
 ## Output "result" tables
 
-In the folder test, the isf_benchmark_launches_aff.jl file is the main file on which the experiments were run. 
-The file isf_tables.jl contains a code that produces tables very similar to those found at the end of the associated papers. 
-The following command should produce the corresponding tables (tables_A3 is large and likely won't be fully displayed at first).
+To install `julia`, see [the official Julia page](https://julialang.org/downloads/). 
+
+Once installed, the following instructions in a `julia` REPL (environment) will enable the package.
+
+(Loading the various used packages may take some time.)
+
 ```
-table_72, table_A1, table_A2, table_A3 = tables_affine(list_small); # only  three  of the instances
-table_72, table_A1, table_A2, table_A3 = tables_affine(list_short); # only a third of the instances
-table_72, table_A1, table_A2, table_A3 = tables_affine(list_total); # quite long, all the instances
+using Pkg; Pkg.add("IncSignFeas")
+using IncSignFeas
 ```
-Those commands are intentionally quickened in the sense an algorithm on an instance is only ran 3 times (not more which can be relevant for faster executions to reduce variance). 
+
+Now, the following command(s) will display graphs related to those in the article.
+(Remove the `# ` in the last two lines to output larger tables with more instances, but those commands may be time-consuming.)
+```
+table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_small, "not_detailed", "DF");  # short, only  three  of the instances
+# table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_short, "not_detailed", "DF"); # long,  only a third of the instances
+# table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_total, "not_detailed", "DF); # quite long,     all of the instances
+```
+
+The following command(s) will display more graphs, as well as tables 
+(under two different formats, as DataFrames (DF, sorts of arrays with named columns) or in ascii (with _|-+)).
+
+```
+table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_small, "detailed", "DF");  # short, only  three  of the instances
+table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_small, "detailed", "ascii");  # short, only  three  of the instances
+# table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_short, "detailed", "DF"); # long,  only a third of the instances
+# table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_short, "detailed", "ascii"); # long,  only a third of the instances
+# table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_total, "detailed", "DF"); # quite long,     all of the instances
+# table_72, table_A1, table_A2, table_A3, table_A4 = tables_affine(list_total, "detailed", "ascii"); # quite long,     all of the instances
+```
+
+The tables are based on the file `test\isf_tables.jl` (and `test\isf_benchmark_launches_aff.jl`).
+(The table_A3 is large and likely will not be fully displayed at first).
